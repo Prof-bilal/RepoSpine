@@ -1,0 +1,57 @@
+diff --git c/source/utils/merge.ts w/source/utils/merge.ts
+index aa046c4..9c8420e 100644
+--- c/source/utils/merge.ts
++++ w/source/utils/merge.ts
+@@ -210,6 +210,7 @@ const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | un
+ 	let hooks = {};
+ 	let searchParameters: any;
+ 	const signals: AbortSignal[] = [];
++	let signalWasExplicitlyCleared = false;
+ 
+ 	for (const source of sources) {
+ 		if (Array.isArray(source)) {
+@@ -220,16 +221,29 @@ const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | un
+ 			returnValue = [...returnValue, ...source];
+ 		} else if (isObject(source)) {
+ 			for (let [key, value] of Object.entries(source)) {
+-				// Special handling for AbortSignal instances
+-				if (key === 'signal' && value instanceof globalThis.AbortSignal) {
+-					signals.push(value);
+-					continue;
+-				}
+-
+ 				const replaceState = getReplaceState(value);
+ 				const {isReplace} = replaceState;
+ 				value = replaceState.value;
+ 
++				// Signals are merged separately so multiple AbortSignal instances can be combined.
++				// An explicit empty value must clear signals collected from earlier sources, and a
++				// replacement must not be combined with the signal it replaces.
++				if (key === 'signal') {
++					if (isReplace || value === undefined || value === null) {
++						signals.length = 0;
++						signalWasExplicitlyCleared = value === undefined || value === null;
++					}
++
++					if (value instanceof globalThis.AbortSignal) {
++						signals.push(value);
++						signalWasExplicitlyCleared = false;
++					} else if (value === undefined || value === null) {
++						signalWasExplicitlyCleared = true;
++					}
++
++					continue;
++				}
++
+ 				// Special handling for context - shallow merge only
+ 				if (key === 'context') {
+ 					if (value !== undefined && value !== null && (!isObject(value) || Array.isArray(value))) {
+@@ -315,6 +329,8 @@ const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | un
+ 			// This can be remove when the `supportsAbortSignal` check is removed.`
+ 			returnValue.signal = signals.at(-1);
+ 		}
++	} else if (signalWasExplicitlyCleared) {
++		returnValue.signal = undefined;
+ 	}
+ 
+ 	return returnValue;

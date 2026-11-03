@@ -20,6 +20,26 @@ adds a separate exit condition for a receipt: exit 1 unless `goalStatus` is
 See [proof API](../proof-system/08-mcp-api.md) and
 [goal satisfaction release evidence](../proof-system/14-goal-satisfaction.md).
 
+`atlas goal` aliases the same proof lifecycle. Its additive operations are:
+
+| Command | Result |
+| --- | --- |
+| `atlas goal goals <id> --human` | Goal cockpit with evidence labels, blockers, drift and verification queue |
+| `atlas goal diff <id> [--from-version N]` | Structural comparison of retained adopted contracts |
+| `atlas goal action <id> --input action.json` | Proposed paths, criterion links and scope preflight; exits 1 unless allowed |
+| `atlas goal next-action <id>` | Current ranked verification suggestions and blockers |
+| `atlas goal baseline <id>` | Last retained satisfied receipt for current intent and current regression state |
+| `atlas goal schema` | Goal receipt JSON Schema, without opening repository state |
+| `atlas goal receipt <id> --markdown` | Review artifact; proof completion controls exit status unless `--require-goal` |
+| `atlas goal gate <id> [--markdown]` | Fresh receipt; exits 1 unless both proof and goal admission pass |
+| `atlas goal watch` | Revision observations, intent drift and goal regression JSON events |
+
+An action input is `{"paths":["src/example.ts"],"expectedRevision":"<observed revision>"}`;
+the revision is optional but stale supplied revisions fail closed. Preflight is a
+scope check, not permission to execute content or a guarantee about external writes.
+Redirect receipt artifacts outside the scanned repository. All goal operations
+remain experimental; see [delivery audit](../proof-system/15-goal-product-audit.md).
+
 The command-line contract for the `atlas` binary.
 
 > **Status:** the command *surface* exists. **`atlas search` is wired to the

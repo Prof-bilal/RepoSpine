@@ -1,0 +1,93 @@
+diff --git c/source/index.ts w/source/index.ts
+index 66b558c..5f0cb44 100644
+--- c/source/index.ts
++++ w/source/index.ts
+@@ -4,7 +4,7 @@ import {Ky} from './core/Ky.js';
+ import {requestMethods, stop, retry} from './core/constants.js';
+ import type {KyInstance} from './types/ky.js';
+ import type {Input, Options} from './types/options.js';
+-import {validateAndMerge} from './utils/merge.js';
++import {validateAndMerge, validateAndMergeForExtend} from './utils/merge.js';
+ import {type Mutable} from './utils/types.js';
+ 
+ const createInstance = (defaults?: Partial<Options>): KyInstance => {
+@@ -22,7 +22,7 @@ const createInstance = (defaults?: Partial<Options>): KyInstance => {
+ 			newDefaults = newDefaults(defaults ?? {});
+ 		}
+ 
+-		return createInstance(validateAndMerge(defaults, newDefaults));
++		return createInstance(validateAndMergeForExtend(defaults, newDefaults));
+ 	};
+ 
+ 	ky.stop = stop;
+diff --git c/source/utils/merge.ts w/source/utils/merge.ts
+index aa046c4..bd1965d 100644
+--- c/source/utils/merge.ts
++++ w/source/utils/merge.ts
+@@ -51,14 +51,20 @@ export const replaceOption = <T>(value: T): T => {
+ 	return markedValue as unknown as T;
+ };
+ 
+-export const validateAndMerge = (...sources: Array<Partial<Options> | undefined>): Partial<Options> => {
++export const validateAndMerge = (...sources: Array<Partial<Options> | undefined>): Partial<Options> =>
++	validateAndMergeInternal(false, ...sources);
++
++export const validateAndMergeForExtend = (...sources: Array<Partial<Options> | undefined>): Partial<Options> =>
++	validateAndMergeInternal(true, ...sources);
++
++const validateAndMergeInternal = (clearSignal: boolean, ...sources: Array<Partial<Options> | undefined>): Partial<Options> => {
+ 	for (const source of sources) {
+ 		if ((!isObject(source) || Array.isArray(source)) && source !== undefined) {
+ 			throw new TypeError('The `options` argument must be an object');
+ 		}
+ 	}
+ 
+-	return deepMerge({}, ...sources);
++	return deepMergeInternal(true, clearSignal, {}, ...sources);
+ };
+ 
+ export const mergeHeaders = (source1: KyHeadersInit = {}, source2: KyHeadersInit = {}) => {
+@@ -204,7 +210,7 @@ const appendSearchParameters = (target: any, source: any): URLSearchParams => {
+ };
+ 
+ // TODO: Make this strongly-typed (no `any`).
+-const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | undefined>): T => {
++const deepMergeInternal = <T>(isRoot: boolean, clearSignal: boolean, ...sources: Array<Partial<T> | undefined>): T => {
+ 	let returnValue: any = {};
+ 	let headers: KyHeadersInit = {};
+ 	let hooks = {};
+@@ -221,8 +227,17 @@ const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | un
+ 		} else if (isObject(source)) {
+ 			for (let [key, value] of Object.entries(source)) {
+ 				// Special handling for AbortSignal instances
+-				if (key === 'signal' && value instanceof globalThis.AbortSignal) {
+-					signals.push(value);
++				if (key === 'signal') {
++					const replaceState = getReplaceState(value);
++
++					if (replaceState.isReplace || (clearSignal && (replaceState.value === undefined || replaceState.value === null))) {
++						signals.length = 0;
++					}
++
++					if (replaceState.value instanceof globalThis.AbortSignal) {
++						signals.push(replaceState.value);
++					}
++
+ 					continue;
+ 				}
+ 
+@@ -274,7 +289,7 @@ const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | un
+ 				}
+ 
+ 				if (isObject(value) && !isReplace && key in returnValue) {
+-					value = deepMergeInternal(false, returnValue[key], value);
++					value = deepMergeInternal(false, clearSignal, returnValue[key], value);
+ 				}
+ 
+ 				returnValue = {...returnValue, [key]: value};
+@@ -321,4 +336,4 @@ const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | un
+ };
+ 
+ export const deepMerge = <T>(...sources: Array<Partial<T> | undefined>): T =>
+-	deepMergeInternal<T>(true, ...sources);
++	deepMergeInternal<T>(true, false, ...sources);

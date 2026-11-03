@@ -1,0 +1,38 @@
+diff --git c/src/fetch.ts w/src/fetch.ts
+index 3655a0f..6bf0a9d 100644
+--- c/src/fetch.ts
++++ w/src/fetch.ts
+@@ -134,12 +134,27 @@ export function createFetch(globalOptions: CreateFetchOptions = {}): $Fetch {
+ 
+     if (context.options.body && isPayloadMethod(context.options.method)) {
+       if (isJSONSerializable(context.options.body)) {
+-        // JSON Body
+-        // Automatically JSON stringify request bodies, when not already a string.
+-        context.options.body =
+-          typeof context.options.body === "string"
+-            ? context.options.body
+-            : JSON.stringify(context.options.body);
++        const contentType = context.options.headers.get("content-type");
++        const isFormUrlEncoded =
++          contentType?.split(";", 1)[0].trim().toLowerCase() ===
++          "application/x-www-form-urlencoded";
++        const isPlainObject =
++          typeof context.options.body === "object" &&
++          context.options.body !== null &&
++          context.options.body.constructor?.name === "Object";
++
++        if (isFormUrlEncoded && isPlainObject) {
++          context.options.body = new URLSearchParams(
++            context.options.body as Record<string, string>
++          ).toString();
++        } else {
++          // JSON Body
++          // Automatically JSON stringify request bodies, when not already a string.
++          context.options.body =
++            typeof context.options.body === "string"
++              ? context.options.body
++              : JSON.stringify(context.options.body);
++        }
+ 
+         // Set Content-Type and Accept headers to application/json by default
+         // for JSON serializable request bodies.

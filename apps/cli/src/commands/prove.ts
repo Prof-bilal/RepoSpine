@@ -3,9 +3,12 @@ import { resolve } from "node:path";
 import {
   type ApprovedProofCommand,
   type BeginChangeInput,
+  GOAL_RECEIPT_SCHEMA,
   createProofSDK,
   denyFilter,
   loadVerifyConfig,
+  renderGoalCockpit,
+  renderGoalReceipt,
 } from "@prof-bilal/atlas-sdk";
 import type { Command } from "commander";
 import { resolveProjectRoot } from "./search";
@@ -13,10 +16,11 @@ import { resolveProjectRoot } from "./search";
 export function registerProve(program: Command): void {
   program
     .command("prove")
+    .alias("goal")
     .description("Manage revision-aware change proofs and emit completion receipts")
     .argument(
       "<operation>",
-      "begin | understand | goals | adopt | coverage | authorize | check | status | verify | receipt | export | import | history | watch",
+      "begin | understand | goals | adopt | coverage | diff | action | baseline | next-action | schema | gate | authorize | check | status | verify | receipt | export | import | history | watch",
     )
     .argument("[changeId]", "change session id")
     .option("--repo <path>", "repository path")
@@ -27,6 +31,9 @@ export function registerProve(program: Command): void {
     .option("--node <id>", "verification obligation node id")
     .option("--approve-commands", "approve configured verification commands for this invocation")
     .option("--require-goal", "exit 1 unless the goal status is SATISFIED")
+    .option("--human", "render a readable goal cockpit for goals/status/check")
+    .option("--markdown", "render receipt/gate output as a PR review artifact")
+    .option("--from-version <number>", "retained adopted goal version to compare")
     .action(
       async (
         operation: string,
@@ -37,11 +44,18 @@ export function registerProve(program: Command): void {
           node?: string;
           approveCommands?: boolean;
           requireGoal?: boolean;
+          human?: boolean;
+          markdown?: boolean;
+          fromVersion?: string;
         },
       ) => {
         let sdk: Awaited<ReturnType<typeof createProofSDK>> | undefined;
         let displayRoot: string | undefined;
         try {
+          if (operation === "schema") {
+            console.log(JSON.stringify(GOAL_RECEIPT_SCHEMA, null, 2));
+            return;
+          }
           const resolvedOperation =
             /^[a-f0-9]{32}$/.test(operation) && changeId === undefined ? "receipt" : operation;
           const resolvedChangeId =
@@ -53,11 +67,16 @@ export function registerProve(program: Command): void {
               "goals",
               "adopt",
               "coverage",
+              "diff",
+              "next-action",
               "authorize",
               "check",
               "status",
               "verify",
               "receipt",
+              "gate",
+              "action",
+              "baseline",
               "export",
               "import",
               "history",
@@ -102,6 +121,10 @@ export function registerProve(program: Command): void {
           if (!["begin", "import", "watch"].includes(resolvedOperation) && !resolvedChangeId)
             throw new Error("A change id is required.");
           const id = resolvedChangeId ?? "";
+          if (options.human && ["goals", "status", "check"].includes(resolvedOperation)) {
+            console.log(renderGoalCockpit(await sdk.cockpit(id)));
+            return;
+          }
           let result: unknown;
           if (resolvedOperation === "begin") result = await sdk.begin(input as BeginChangeInput);
           else if (resolvedOperation === "import") result = await sdk.importState(input);
@@ -114,8 +137,13 @@ export function registerProve(program: Command): void {
                     changeId: report.session.id,
                     state: report.session.state,
                     debt: report.debt,
+                    goalStatus: report.goal?.status ?? "UNDETERMINED",
+                    intentDebt: report.goal?.intentDebt ?? [],
+                    drifts: report.goal?.drifts ?? [],
                   }),
                 ),
+              onGoalRegression: (event) =>
+                console.log(JSON.stringify({ kind: "goal-regression", ...event })),
               onError: (error) => console.error(error.message),
             });
             try {
@@ -142,6 +170,37 @@ export function registerProve(program: Command): void {
             result = await sdk.understand(id, input);
           } else if (resolvedOperation === "goals") {
             result = await sdk.goal(id);
+          } else if (resolvedOperation === "baseline") {
+            result = await sdk.goalBaseline(id);
+          } else if (resolvedOperation === "action") {
+            if (!input || typeof input !== "object" || Array.isArray(input))
+              throw new Error("action requires --input with paths and optional expectedRevision.");
+            const request = input as Record<string, unknown>;
+            if (
+              !Array.isArray(request["paths"]) ||
+              (request["expectedRevision"] !== undefined &&
+                typeof request["expectedRevision"] !== "string")
+            )
+              throw new Error("Invalid action request.");
+            const check = await sdk.checkAction(
+              id,
+              request["paths"] as string[],
+              request["expectedRevision"] as string | undefined,
+            );
+            result = check;
+            if (check.status !== "allowed") process.exitCode = 1;
+          } else if (resolvedOperation === "diff") {
+            result = await sdk.goalDiff(
+              id,
+              options.fromVersion === undefined ? undefined : Number(options.fromVersion),
+            );
+          } else if (resolvedOperation === "next-action") {
+            const cockpit = await sdk.cockpit(id);
+            result = {
+              revision: cockpit.revision,
+              actions: cockpit.nextActions,
+              blockers: cockpit.evaluation.blockers,
+            };
           } else if (resolvedOperation === "coverage") {
             const goal = await sdk.goal(id);
             result = { coverage: goal.coverage, graph: await sdk.goalGraph(id) };
@@ -179,11 +238,19 @@ export function registerProve(program: Command): void {
             if (!options.node) throw new Error("verify requires --node.");
             result = await sdk.verify(id, options.node);
           } else if (resolvedOperation === "export") result = await sdk.exportState(id);
-          else if (resolvedOperation === "receipt") {
+          else if (resolvedOperation === "receipt" || resolvedOperation === "gate") {
             const receipt = await sdk.prove(id);
             result = receipt;
             if (receipt.completion !== "proven") process.exitCode = 1;
-            if (options.requireGoal && receipt.goalStatus !== "SATISFIED") process.exitCode = 1;
+            if (
+              (options.requireGoal || resolvedOperation === "gate") &&
+              receipt.goalStatus !== "SATISFIED"
+            )
+              process.exitCode = 1;
+            if (options.markdown) {
+              console.log(renderGoalReceipt(receipt));
+              return;
+            }
           } else result = await sdk.check(id);
           console.log(JSON.stringify(result, null, 2));
         } catch (error) {

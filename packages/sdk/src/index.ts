@@ -1,6 +1,15 @@
 export { VERSION } from "@prof-bilal/atlas-shared";
 export {
   createProofSDK,
+  GOAL_RECEIPT_SCHEMA,
+  renderGoalCockpit,
+  renderGoalReceipt,
+  projectGoalCockpit,
+  type GoalCockpit,
+  type GoalContractDiff,
+  type GoalActionCheck,
+  type GoalBaselineReport,
+  type GoalRegressionEvent,
   type ProofSDK,
   type ProofSDKOptions,
   type ApprovedProofCommand,

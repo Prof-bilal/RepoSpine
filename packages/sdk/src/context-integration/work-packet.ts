@@ -1,11 +1,12 @@
-import { realpathSync } from "node:fs";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { lstatSync, realpathSync } from "node:fs";
+import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import type {
   ContextPlan,
   ContextRequest,
   EvidenceRef,
   EvidenceRole,
   PolicyDecision,
+  ProofPort,
   WorkPacket,
 } from "@prof-bilal/atlas-core";
 import { hashContent } from "@prof-bilal/atlas-hashing";
@@ -22,7 +23,16 @@ import { detectStaleness } from "./staleness";
 export async function buildWorkPacket(
   context: ContextSDK,
   request: ContextRequest,
+  proof?: Pick<ProofPort, "check">,
 ): Promise<WorkPacket> {
+  let goalContext: WorkPacket["goalContext"];
+  if (request.changeId && proof) {
+    if (!/^[a-f0-9]{32}$/.test(request.changeId))
+      throw new Error("Invalid linked proof change id.");
+    const report = await proof.check(request.changeId);
+    if (report.session.id !== request.changeId) throw new Error("Linked proof session mismatch.");
+    if (report.goal) goalContext = { revision: report.session.current.id, evaluation: report.goal };
+  }
   const scopePaths = request.scopePaths?.map((path) =>
     resolve(context.config.repositoryPath, packetPath(context.config.repositoryPath, path)),
   );
@@ -38,7 +48,7 @@ export async function buildWorkPacket(
     },
   });
   const plan = createPlanner(context).plan(request.task, createClassifier()(request.task));
-  return compileWorkPacket(context, pkg, request, plan);
+  return compileWorkPacket(context, pkg, request, plan, goalContext);
 }
 
 const DEFAULT_PACKET_TOKENS = 12000;
@@ -57,13 +67,21 @@ export function packetPath(root: string, path: string): string {
   // macOS exposes temporary directories through lexical aliases such as
   // `/var` while filesystem APIs may return their canonical `/private/var`
   // spelling. Compare canonical paths when they exist so indexed files do not
-  // appear to escape the repository on one platform only. A missing path falls
-  // back to lexical resolution, retaining the traversal guard.
+  // appear to escape the repository on one platform only. Missing children
+  // resolve through existing ancestors, including symlinked directories.
   const canonical = (candidate: string): string => {
     try {
       return realpathSync.native(candidate);
-    } catch {
-      return candidate;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      try {
+        if (lstatSync(candidate).isSymbolicLink())
+          throw new Error("Unresolved redirected scope path.");
+      } catch (statError) {
+        if ((statError as NodeJS.ErrnoException).code !== "ENOENT") throw statError;
+      }
+      const parent = dirname(candidate);
+      return parent === candidate ? candidate : resolve(canonical(parent), basename(candidate));
     }
   };
   const normalized = relative(canonical(resolve(root)), canonical(resolve(root, portable)))
@@ -99,10 +117,30 @@ export function compileWorkPacket(
   pkg: ContextPackage,
   request: ContextRequest,
   plan: ContextPlan,
+  goalContext?: WorkPacket["goalContext"],
 ): WorkPacket {
+  if (request.requireGoal !== undefined && typeof request.requireGoal !== "boolean")
+    throw new Error("Invalid goal completion policy.");
+  if (
+    goalContext &&
+    (!request.changeId ||
+      JSON.stringify(goalContext).length > 128000 ||
+      !denyFilter("goal-context.txt", JSON.stringify(goalContext)).accepted)
+  )
+    throw new Error("Goal context is unlinked, oversized or sensitive.");
   if (request.changeId !== undefined && !/^[a-f0-9]{32}$/.test(request.changeId))
     throw new Error("Invalid linked proof change id.");
   const root = context.config.repositoryPath;
+  // Compilation is synchronous. Reuse canonical paths only within this packet,
+  // never across observations or action checks where symlinks may have changed.
+  const resolvedPaths = new Map<string, string>();
+  const normalizedPath = (path: string): string => {
+    const previous = resolvedPaths.get(path);
+    if (previous !== undefined) return previous;
+    const normalized = packetPath(root, path);
+    resolvedPaths.set(path, normalized);
+    return normalized;
+  };
   if (
     request.scopePaths &&
     (request.scopePaths.length > 64 ||
@@ -128,9 +166,10 @@ export function compileWorkPacket(
     !denyFilter("task.txt", request.task).accepted
   )
     throw new Error("Task is empty, oversized or contains sensitive content.");
-  const scope = [
-    ...new Set((request.scopePaths ?? []).map((path) => packetPath(root, path))),
-  ].sort();
+  const scope = [...new Set((request.scopePaths ?? []).map(normalizedPath))].sort();
+  const scoped = (path: string): boolean =>
+    scope.length === 0 ||
+    scope.some((base) => base === "." || path === base || path.startsWith(`${base}/`));
   const omissions: string[] = [];
   const seen = new Set<string>();
   let evidence: EvidenceRef[] = [];
@@ -139,8 +178,8 @@ export function compileWorkPacket(
       omissions.push("Sensitive evidence excluded.");
       continue;
     }
-    const path = item.path === null ? null : packetPath(root, item.path);
-    if (path !== null && item.kind !== "instructions" && !pathInScope(root, path, scope)) continue;
+    const path = item.path === null ? null : normalizedPath(item.path);
+    if (path !== null && item.kind !== "instructions" && !scoped(path)) continue;
     let content = item.content;
     let representation: EvidenceRef["representation"] = item.kind === "symbol" ? "outline" : "full";
     const ranges = item.ranges ?? [];
@@ -215,8 +254,10 @@ export function compileWorkPacket(
   const safePaths = (paths: readonly string[]) =>
     paths.flatMap((path) => {
       try {
-        if (!denyFilter(path, "").accepted || !pathInScope(root, path, scope)) return [];
-        return [packetPath(root, path)];
+        if (!denyFilter(path, "").accepted) return [];
+        const normalized = normalizedPath(path);
+        if (!scoped(normalized)) return [];
+        return [normalized];
       } catch {
         omissions.push(
           "Unresolved plan references omitted; verify targets against source evidence.",
@@ -251,6 +292,8 @@ export function compileWorkPacket(
   const make = (): WorkPacket => {
     const data = {
       schemaVersion: 1 as const,
+      ...(request.requireGoal ? { requireGoal: true } : {}),
+      ...(goalContext ? { goalContext } : {}),
       ...(request.changeId ? { changeId: request.changeId } : {}),
       ...(request.priorState === undefined ? {} : { priorState: request.priorState }),
       task: request.task,

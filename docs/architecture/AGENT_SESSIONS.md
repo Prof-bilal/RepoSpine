@@ -149,7 +149,10 @@ mode (`claude -p ""`, …), a known limitation until Task 16 supplies real
 prompts. `captureOutput: true` pipes the child's stdout/stderr through a
 **bounded** buffer (128 KiB per stream, tail dropped) that stays readable via
 `getSessionOutput` after the session exits — used by the orchestrator (Task 17)
-to report partial output honestly. Captured output is never echoed to logs.
+to report partial output honestly. Captured output is never echoed to logs. On
+the captured path stdin is deliberately ignored (`["ignore", "pipe", "pipe"]`),
+so a CLI that probes stdin cannot wait forever for an EOF the session manager
+never sends.
 `interactive: true` launches the CLI with `stdio: "inherit"` and **without**
 the non-interactive run-mode flags (no `-p`), so the user talks to the agent
 CLI directly in their terminal; it is mutually exclusive with `captureOutput`

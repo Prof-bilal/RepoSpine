@@ -1,0 +1,15 @@
+diff --git c/source/utils/body.ts w/source/utils/body.ts
+index c3ba19c..010b7b5 100644
+--- c/source/utils/body.ts
++++ w/source/utils/body.ts
+@@ -71,7 +71,10 @@ const withProgress = (stream: ReadableStream<Uint8Array>, totalBytes: number, on
+ 			if (previousChunk) {
+ 				transferredBytes += previousChunk.byteLength;
+ 				onProgress?.({percent: 1, totalBytes: Math.max(totalBytes, transferredBytes), transferredBytes}, previousChunk);
++				return;
+ 			}
++
++			onProgress?.({percent: 1, totalBytes, transferredBytes: 0}, new Uint8Array());
+ 		},
+ 	}));
+ };

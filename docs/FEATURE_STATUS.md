@@ -33,6 +33,19 @@ output; this is not live-agent or general-correctness evidence. See
 verification feedback, versioned task continuity and read-only MCP packet building.
 Opt-in; legacy remains default. [Contract and limitations](reference/CONTROL_PLANE.md).
 
+**[EXPERIMENTAL] Goal product follow-through:** the `atlas goal` alias,
+readable cockpit/evidence labels, retained contract diffs, action preflight and
+criterion mappings, goal-aware verification ranking, receipt schema/Markdown,
+durable completion policy and agent handoff, satisfied receipt baselines,
+regression watcher events and opt-in CI runner/workflow are implemented. The
+real-repository experiment now supports four goal conditions and curated public
+criteria with independent scoring and optional handoff trials. Offline checks
+pass; the resumed one-task live smoke completed all four arms with timeouts and
+UNDETERMINED goal verdicts. This establishes collection/reporting mechanics, not
+agent-quality improvement or successful live handoff. See
+[live evidence](proof-system/16-goal-live-pilot.md), [roadmap](rfcs/goal-product-roadmap.md) and
+[behavior/evidence](proof-system/14-goal-satisfaction.md).
+
 Single source of truth for what each feature is — **verified against the code**
 (see [CURRENT_STATE.md](./CURRENT_STATE.md), last audit 2026-10-14).
 

@@ -1,0 +1,3431 @@
+{
+  "benchmark": "codeatlas-real-repo-agent-benchmark",
+  "model": "codex/gpt-5.6-luna",
+  "generatedAt": "2026-11-03T09:15:09.779Z",
+  "datasetHash": "9c11b2b736e49440b00c0a3b826aa0d3",
+  "scale": {
+    "repos": 3,
+    "tasks": 12,
+    "repairTasks": 6,
+    "comprehensionTasks": 6,
+    "repetitions": 2,
+    "conditions": 2,
+    "plannedRuns": 48,
+    "observedRuns": 48
+  },
+  "validation": null,
+  "summary": {
+    "overall": {
+      "baseline": {
+        "runs": 24,
+        "solved": 17,
+        "solveRate": 0.7083333333333334,
+        "solveRateCi": [
+          0.508319363412903,
+          0.8508553966583573
+        ],
+        "meanEvidenceRecall": 0.7083333333333334,
+        "meanAgentDurationMs": 49819.833333333336,
+        "reportedTokenRuns": 19
+      },
+      "codeatlas": {
+        "runs": 24,
+        "solved": 20,
+        "solveRate": 0.8333333333333334,
+        "solveRateCi": [
+          0.6414652961213058,
+          0.9332143199927109
+        ],
+        "meanEvidenceRecall": 0.6666666666666666,
+        "meanAgentDurationMs": 57409.625,
+        "reportedTokenRuns": 20
+      }
+    },
+    "byFamily": [
+      {
+        "key": "comprehension",
+        "runs": 24,
+        "baseline": {
+          "runs": 12,
+          "solved": 7,
+          "solveRate": 0.5833333333333334,
+          "solveRateCi": [
+            0.3195073356553728,
+            0.8067425380947535
+          ],
+          "meanEvidenceRecall": 0.7083333333333334,
+          "meanAgentDurationMs": 32590.666666666668,
+          "reportedTokenRuns": 9
+        },
+        "codeatlas": {
+          "runs": 12,
+          "solved": 8,
+          "solveRate": 0.6666666666666666,
+          "solveRateCi": [
+            0.3906175873976139,
+            0.8618821601026385
+          ],
+          "meanEvidenceRecall": 0.6666666666666666,
+          "meanAgentDurationMs": 31488.916666666668,
+          "reportedTokenRuns": 8
+        }
+      },
+      {
+        "key": "repair",
+        "runs": 24,
+        "baseline": {
+          "runs": 12,
+          "solved": 10,
+          "solveRate": 0.8333333333333334,
+          "solveRateCi": [
+            0.5519636426153274,
+            0.9530358523851776
+          ],
+          "meanEvidenceRecall": null,
+          "meanAgentDurationMs": 67049,
+          "reportedTokenRuns": 10
+        },
+        "codeatlas": {
+          "runs": 12,
+          "solved": 12,
+          "solveRate": 1,
+          "solveRateCi": [
+            0.7574992425007574,
+            1
+          ],
+          "meanEvidenceRecall": null,
+          "meanAgentDurationMs": 83330.33333333333,
+          "reportedTokenRuns": 12
+        }
+      }
+    ],
+    "byRepo": [
+      {
+        "key": "ky",
+        "runs": 16,
+        "baseline": {
+          "runs": 8,
+          "solved": 8,
+          "solveRate": 1,
+          "solveRateCi": [
+            0.6755843804891231,
+            1
+          ],
+          "meanEvidenceRecall": 1,
+          "meanAgentDurationMs": 71474.5,
+          "reportedTokenRuns": 8
+        },
+        "codeatlas": {
+          "runs": 8,
+          "solved": 8,
+          "solveRate": 1,
+          "solveRateCi": [
+            0.6755843804891231,
+            1
+          ],
+          "meanEvidenceRecall": 1,
+          "meanAgentDurationMs": 62316.625,
+          "reportedTokenRuns": 8
+        }
+      },
+      {
+        "key": "ofetch",
+        "runs": 16,
+        "baseline": {
+          "runs": 8,
+          "solved": 5,
+          "solveRate": 0.625,
+          "solveRateCi": [
+            0.30573785458380187,
+            0.863158240538479
+          ],
+          "meanEvidenceRecall": 0.25,
+          "meanAgentDurationMs": 32908,
+          "reportedTokenRuns": 5
+        },
+        "codeatlas": {
+          "runs": 8,
+          "solved": 4,
+          "solveRate": 0.5,
+          "solveRateCi": [
+            0.21521252682444186,
+            0.7847874731755582
+          ],
+          "meanEvidenceRecall": 0,
+          "meanAgentDurationMs": 46237.375,
+          "reportedTokenRuns": 4
+        }
+      },
+      {
+        "key": "zustand",
+        "runs": 16,
+        "baseline": {
+          "runs": 8,
+          "solved": 4,
+          "solveRate": 0.5,
+          "solveRateCi": [
+            0.21521252682444186,
+            0.7847874731755582
+          ],
+          "meanEvidenceRecall": 0.875,
+          "meanAgentDurationMs": 45077,
+          "reportedTokenRuns": 6
+        },
+        "codeatlas": {
+          "runs": 8,
+          "solved": 8,
+          "solveRate": 1,
+          "solveRateCi": [
+            0.6755843804891231,
+            1
+          ],
+          "meanEvidenceRecall": 1,
+          "meanAgentDurationMs": 63674.875,
+          "reportedTokenRuns": 8
+        }
+      }
+    ],
+    "repair": {
+      "baseline": {
+        "runs": 12,
+        "solved": 10,
+        "solveRate": 0.8333333333333334,
+        "solveRateCi": [
+          0.5519636426153274,
+          0.9530358523851776
+        ],
+        "meanEvidenceRecall": null,
+        "meanAgentDurationMs": 67049,
+        "reportedTokenRuns": 10
+      },
+      "codeatlas": {
+        "runs": 12,
+        "solved": 12,
+        "solveRate": 1,
+        "solveRateCi": [
+          0.7574992425007574,
+          1
+        ],
+        "meanEvidenceRecall": null,
+        "meanAgentDurationMs": 83330.33333333333,
+        "reportedTokenRuns": 12
+      }
+    },
+    "comprehension": {
+      "baseline": {
+        "runs": 12,
+        "solved": 7,
+        "solveRate": 0.5833333333333334,
+        "solveRateCi": [
+          0.3195073356553728,
+          0.8067425380947535
+        ],
+        "meanEvidenceRecall": 0.7083333333333334,
+        "meanAgentDurationMs": 32590.666666666668,
+        "reportedTokenRuns": 9
+      },
+      "codeatlas": {
+        "runs": 12,
+        "solved": 8,
+        "solveRate": 0.6666666666666666,
+        "solveRateCi": [
+          0.3906175873976139,
+          0.8618821601026385
+        ],
+        "meanEvidenceRecall": 0.6666666666666666,
+        "meanAgentDurationMs": 31488.916666666668,
+        "reportedTokenRuns": 8
+      }
+    },
+    "paired": [
+      {
+        "metric": "repair.solved",
+        "pairs": 12,
+        "baselineMean": 0.8333333333333334,
+        "codeatlasMean": 1,
+        "meanDelta": 0.16666666666666666,
+        "medianDelta": 0,
+        "ci95": [
+          0,
+          0.4166666666666667
+        ],
+        "wins": 2,
+        "losses": 0,
+        "ties": 10,
+        "deltas": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "metric": "repair.goldFileRecall",
+        "pairs": 12,
+        "baselineMean": 0.6666666666666666,
+        "codeatlasMean": 0.8333333333333334,
+        "meanDelta": 0.16666666666666666,
+        "medianDelta": 0,
+        "ci95": [
+          0,
+          0.4166666666666667
+        ],
+        "wins": 2,
+        "losses": 0,
+        "ties": 10,
+        "deltas": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "metric": "comprehension.evidenceRecall",
+        "pairs": 12,
+        "baselineMean": 0.7083333333333334,
+        "codeatlasMean": 0.6666666666666666,
+        "meanDelta": -0.041666666666666664,
+        "medianDelta": 0,
+        "ci95": [
+          -0.22916666666666666,
+          0.08333333333333333
+        ],
+        "wins": 2,
+        "losses": 1,
+        "ties": 9,
+        "deltas": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.25,
+          0.25,
+          -1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "metric": "comprehension.solved",
+        "pairs": 12,
+        "baselineMean": 0.5833333333333334,
+        "codeatlasMean": 0.6666666666666666,
+        "meanDelta": 0.08333333333333333,
+        "medianDelta": 0,
+        "ci95": [
+          -0.16666666666666666,
+          0.3333333333333333
+        ],
+        "wins": 2,
+        "losses": 1,
+        "ties": 9,
+        "deltas": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          -1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "metric": "agent.durationMs",
+        "pairs": 24,
+        "baselineMean": 49819.833333333336,
+        "codeatlasMean": 57409.625,
+        "meanDelta": 7589.791666666667,
+        "medianDelta": -123,
+        "ci95": [
+          -6063.958333333333,
+          22835.125
+        ],
+        "wins": 10,
+        "losses": 14,
+        "ties": 0,
+        "deltas": [
+          8014,
+          -26280,
+          -26179,
+          -4605,
+          -2712,
+          -4993,
+          -15114,
+          -1394,
+          37998,
+          -111,
+          3535,
+          -2807,
+          11657,
+          94599,
+          21505,
+          6497,
+          -26830,
+          -639,
+          -19,
+          -135,
+          88981,
+          74403,
+          14954,
+          -68170
+        ]
+      }
+    ],
+    "resources": {
+      "meanSetupMs": 2475.9791666666665,
+      "meanIndexMs": 1726.3333333333333,
+      "meanPacketMs": 1043.5833333333333,
+      "meanPacketTokens": 8995.666666666666,
+      "meanTestMs": 6070.208333333333,
+      "packetFreshness": {
+        "stale": 24
+      }
+    }
+  },
+  "results": [
+    {
+      "runId": "ky-progress-empty-bodies-baseline-r1",
+      "taskId": "ky-progress-empty-bodies",
+      "repo": "ky",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "source/core/Ky.ts",
+          "source/utils/body.ts"
+        ],
+        "goldHits": [
+          "source/utils/body.ts"
+        ],
+        "goldFileRecall": 0.5,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 80403,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 359916,
+        "outputTokens": 4550,
+        "reasoningTokens": 1432,
+        "cachedInputTokens": 326784,
+        "totalTokens": 364466,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2310
+          }
+        ],
+        "regression": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 16648
+          }
+        ]
+      },
+      "answerChars": 2436,
+      "changedFiles": [
+        "source/core/Ky.ts",
+        "source/utils/body.ts"
+      ]
+    },
+    {
+      "runId": "ky-progress-empty-bodies-baseline-r2",
+      "taskId": "ky-progress-empty-bodies",
+      "repo": "ky",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "source/utils/body.ts"
+        ],
+        "goldHits": [
+          "source/utils/body.ts"
+        ],
+        "goldFileRecall": 0.5,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 89373,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 443564,
+        "outputTokens": 3874,
+        "reasoningTokens": 1460,
+        "cachedInputTokens": 401536,
+        "totalTokens": 447438,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1957
+          }
+        ],
+        "regression": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 16522
+          }
+        ]
+      },
+      "answerChars": 2386,
+      "changedFiles": [
+        "source/utils/body.ts"
+      ]
+    },
+    {
+      "runId": "ky-progress-empty-bodies-codeatlas-r1",
+      "taskId": "ky-progress-empty-bodies",
+      "repo": "ky",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "source/utils/body.ts"
+        ],
+        "goldHits": [
+          "source/utils/body.ts"
+        ],
+        "goldFileRecall": 0.5,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 88417,
+      "indexMs": 2987,
+      "packetMs": 1331,
+      "packetTokens": 13617,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 16,
+      "packetDeferred": 2,
+      "tokenUsage": {
+        "inputTokens": 810367,
+        "outputTokens": 4709,
+        "reasoningTokens": 1276,
+        "cachedInputTokens": 769280,
+        "totalTokens": 815076,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2226
+          }
+        ],
+        "regression": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 16772
+          }
+        ]
+      },
+      "answerChars": 2703,
+      "changedFiles": [
+        "source/utils/body.ts"
+      ]
+    },
+    {
+      "runId": "ky-progress-empty-bodies-codeatlas-r2",
+      "taskId": "ky-progress-empty-bodies",
+      "repo": "ky",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "source/core/Ky.ts",
+          "source/utils/body.ts"
+        ],
+        "goldHits": [
+          "source/utils/body.ts"
+        ],
+        "goldFileRecall": 0.5,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 63093,
+      "indexMs": 1946,
+      "packetMs": 1144,
+      "packetTokens": 13617,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 16,
+      "packetDeferred": 2,
+      "tokenUsage": {
+        "inputTokens": 612129,
+        "outputTokens": 4831,
+        "reasoningTokens": 1998,
+        "cachedInputTokens": 571904,
+        "totalTokens": 616960,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1964
+          }
+        ],
+        "regression": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 16673
+          }
+        ]
+      },
+      "answerChars": 2139,
+      "changedFiles": [
+        "source/core/Ky.ts",
+        "source/utils/body.ts"
+      ]
+    },
+    {
+      "runId": "ky-replace-signal-baseline-r1",
+      "taskId": "ky-replace-signal",
+      "repo": "ky",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "source/index.ts",
+          "source/utils/merge.ts"
+        ],
+        "goldHits": [
+          "source/utils/merge.ts"
+        ],
+        "goldFileRecall": 0.5,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 137948,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 477796,
+        "outputTokens": 6954,
+        "reasoningTokens": 2471,
+        "cachedInputTokens": 446080,
+        "totalTokens": 484750,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4016
+          }
+        ],
+        "regression": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 16720
+          }
+        ]
+      },
+      "answerChars": 2095,
+      "changedFiles": [
+        "source/index.ts",
+        "source/utils/merge.ts"
+      ]
+    },
+    {
+      "runId": "ky-replace-signal-baseline-r2",
+      "taskId": "ky-replace-signal",
+      "repo": "ky",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "source/utils/merge.ts"
+        ],
+        "goldHits": [
+          "source/utils/merge.ts"
+        ],
+        "goldFileRecall": 0.5,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 69597,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 560539,
+        "outputTokens": 4459,
+        "reasoningTokens": 1628,
+        "cachedInputTokens": 528256,
+        "totalTokens": 564998,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3738
+          }
+        ],
+        "regression": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 16543
+          }
+        ]
+      },
+      "answerChars": 2323,
+      "changedFiles": [
+        "source/utils/merge.ts"
+      ]
+    },
+    {
+      "runId": "ky-replace-signal-codeatlas-r1",
+      "taskId": "ky-replace-signal",
+      "repo": "ky",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "source/utils/merge.ts"
+        ],
+        "goldHits": [
+          "source/utils/merge.ts"
+        ],
+        "goldFileRecall": 0.5,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 111769,
+      "indexMs": 2626,
+      "packetMs": 1252,
+      "packetTokens": 14492,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 13,
+      "packetDeferred": 3,
+      "tokenUsage": {
+        "inputTokens": 836746,
+        "outputTokens": 5582,
+        "reasoningTokens": 1865,
+        "cachedInputTokens": 790656,
+        "totalTokens": 842328,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3807
+          }
+        ],
+        "regression": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 16696
+          }
+        ]
+      },
+      "answerChars": 2717,
+      "changedFiles": [
+        "source/utils/merge.ts"
+      ]
+    },
+    {
+      "runId": "ky-replace-signal-codeatlas-r2",
+      "taskId": "ky-replace-signal",
+      "repo": "ky",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "source/utils/merge.ts"
+        ],
+        "goldHits": [
+          "source/utils/merge.ts"
+        ],
+        "goldFileRecall": 0.5,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 64992,
+      "indexMs": 2635,
+      "packetMs": 1366,
+      "packetTokens": 14492,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 13,
+      "packetDeferred": 3,
+      "tokenUsage": {
+        "inputTokens": 660474,
+        "outputTokens": 4666,
+        "reasoningTokens": 1855,
+        "cachedInputTokens": 618752,
+        "totalTokens": 665140,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3620
+          }
+        ],
+        "regression": [
+          {
+            "command": "npx",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 16217
+          }
+        ]
+      },
+      "answerChars": 2352,
+      "changedFiles": [
+        "source/utils/merge.ts"
+      ]
+    },
+    {
+      "runId": "ky-options-hooks-comprehension-baseline-r1",
+      "taskId": "ky-options-hooks-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "source/core/Ky.ts",
+          "source/utils/merge.ts",
+          "source/utils/options.ts"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "Ky",
+          "validateAndMerge",
+          "mergeHooks",
+          "deepMerge",
+          "findUnknownOptions"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 4108,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 40124,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 278959,
+        "outputTokens": 3355,
+        "reasoningTokens": 1266,
+        "cachedInputTokens": 234880,
+        "totalTokens": 282314,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 4108,
+      "changedFiles": []
+    },
+    {
+      "runId": "ky-options-hooks-comprehension-baseline-r2",
+      "taskId": "ky-options-hooks-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "source/core/Ky.ts",
+          "source/utils/merge.ts",
+          "source/utils/options.ts"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "Ky",
+          "validateAndMerge",
+          "mergeHooks",
+          "deepMerge",
+          "findUnknownOptions"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 5497,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 37744,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 381087,
+        "outputTokens": 3380,
+        "reasoningTokens": 688,
+        "cachedInputTokens": 325888,
+        "totalTokens": 384467,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 5497,
+      "changedFiles": []
+    },
+    {
+      "runId": "ky-options-hooks-comprehension-codeatlas-r1",
+      "taskId": "ky-options-hooks-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "source/core/Ky.ts",
+          "source/utils/merge.ts",
+          "source/utils/options.ts"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "Ky",
+          "validateAndMerge",
+          "mergeHooks",
+          "deepMerge",
+          "findUnknownOptions"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 5267,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 37412,
+      "indexMs": 4552,
+      "packetMs": 2139,
+      "packetTokens": 13465,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 9,
+      "packetDeferred": 0,
+      "tokenUsage": {
+        "inputTokens": 236316,
+        "outputTokens": 2551,
+        "reasoningTokens": 521,
+        "cachedInputTokens": 188032,
+        "totalTokens": 238867,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 5267,
+      "changedFiles": []
+    },
+    {
+      "runId": "ky-options-hooks-comprehension-codeatlas-r2",
+      "taskId": "ky-options-hooks-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "source/core/Ky.ts",
+          "source/utils/merge.ts",
+          "source/utils/options.ts"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "Ky",
+          "validateAndMerge",
+          "mergeHooks",
+          "deepMerge",
+          "findUnknownOptions"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 5606,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 32751,
+      "indexMs": 3549,
+      "packetMs": 2059,
+      "packetTokens": 13465,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 9,
+      "packetDeferred": 0,
+      "tokenUsage": {
+        "inputTokens": 288937,
+        "outputTokens": 2972,
+        "reasoningTokens": 672,
+        "cachedInputTokens": 237440,
+        "totalTokens": 291909,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 5606,
+      "changedFiles": []
+    },
+    {
+      "runId": "ky-timeout-retry-comprehension-baseline-r1",
+      "taskId": "ky-timeout-retry-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "source/core/Ky.ts",
+          "source/utils/timeout.ts",
+          "source/core/retry-timing.ts",
+          "source/utils/normalize.ts"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "createManagedSignal",
+          "raceWithTotalTimeout",
+          "retryFromError",
+          "calculateRetryTimingDelay",
+          "normalizeRetryOptions"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 8946,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 58140,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 255641,
+        "outputTokens": 4050,
+        "reasoningTokens": 766,
+        "cachedInputTokens": 212864,
+        "totalTokens": 259691,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 8946,
+      "changedFiles": []
+    },
+    {
+      "runId": "ky-timeout-retry-comprehension-baseline-r2",
+      "taskId": "ky-timeout-retry-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "source/core/Ky.ts",
+          "source/utils/timeout.ts",
+          "source/core/retry-timing.ts",
+          "source/utils/normalize.ts"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "createManagedSignal",
+          "raceWithTotalTimeout",
+          "retryFromError",
+          "calculateRetryTimingDelay",
+          "normalizeRetryOptions"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 11520,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 58467,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 211026,
+        "outputTokens": 4310,
+        "reasoningTokens": 652,
+        "cachedInputTokens": 170240,
+        "totalTokens": 215336,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 11520,
+      "changedFiles": []
+    },
+    {
+      "runId": "ky-timeout-retry-comprehension-codeatlas-r1",
+      "taskId": "ky-timeout-retry-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "source/core/Ky.ts",
+          "source/utils/timeout.ts",
+          "source/core/retry-timing.ts",
+          "source/utils/normalize.ts"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "createManagedSignal",
+          "raceWithTotalTimeout",
+          "retryFromError",
+          "calculateRetryTimingDelay",
+          "normalizeRetryOptions"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 11521,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 43026,
+      "indexMs": 3689,
+      "packetMs": 2381,
+      "packetTokens": 13090,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 6,
+      "packetDeferred": 0,
+      "tokenUsage": {
+        "inputTokens": 281395,
+        "outputTokens": 5100,
+        "reasoningTokens": 1395,
+        "cachedInputTokens": 227328,
+        "totalTokens": 286495,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 11521,
+      "changedFiles": []
+    },
+    {
+      "runId": "ky-timeout-retry-comprehension-codeatlas-r2",
+      "taskId": "ky-timeout-retry-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "source/core/Ky.ts",
+          "source/utils/timeout.ts",
+          "source/core/retry-timing.ts",
+          "source/utils/normalize.ts"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "createManagedSignal",
+          "raceWithTotalTimeout",
+          "retryFromError",
+          "calculateRetryTimingDelay",
+          "normalizeRetryOptions"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 9919,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 57073,
+      "indexMs": 3210,
+      "packetMs": 2281,
+      "packetTokens": 13090,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 6,
+      "packetDeferred": 0,
+      "tokenUsage": {
+        "inputTokens": 232411,
+        "outputTokens": 3880,
+        "reasoningTokens": 672,
+        "cachedInputTokens": 183808,
+        "totalTokens": 236291,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 9919,
+      "changedFiles": []
+    },
+    {
+      "runId": "zustand-persist-hydration-comprehension-baseline-r1",
+      "taskId": "zustand-persist-hydration-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "src/middleware/persist.ts",
+          "tests/persistAsync.test.tsx",
+          "tests/persistSync.test.tsx"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "persistImpl",
+          "hydrate",
+          "hydrationVersion",
+          "clearStorage",
+          "toThenable",
+          "onRehydrateStorage"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 6680,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 35317,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 169664,
+        "outputTokens": 3433,
+        "reasoningTokens": 1110,
+        "cachedInputTokens": 137472,
+        "totalTokens": 173097,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 6680,
+      "changedFiles": []
+    },
+    {
+      "runId": "zustand-persist-hydration-comprehension-baseline-r2",
+      "taskId": "zustand-persist-hydration-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "src/middleware/persist.ts",
+          "tests/persistAsync.test.tsx",
+          "tests/persistSync.test.tsx"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "persistImpl",
+          "hydrate",
+          "hydrationVersion",
+          "clearStorage",
+          "toThenable",
+          "onRehydrateStorage"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 5802,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 34436,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 194788,
+        "outputTokens": 3384,
+        "reasoningTokens": 1187,
+        "cachedInputTokens": 162944,
+        "totalTokens": 198172,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 5802,
+      "changedFiles": []
+    },
+    {
+      "runId": "zustand-persist-hydration-comprehension-codeatlas-r1",
+      "taskId": "zustand-persist-hydration-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "src/middleware/persist.ts",
+          "tests/persistAsync.test.tsx",
+          "tests/persistSync.test.tsx"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "persistImpl",
+          "hydrate",
+          "hydrationVersion",
+          "clearStorage",
+          "toThenable",
+          "onRehydrateStorage"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 6791,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 73315,
+      "indexMs": 1680,
+      "packetMs": 903,
+      "packetTokens": 7577,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 32,
+      "packetDeferred": 0,
+      "tokenUsage": {
+        "inputTokens": 327230,
+        "outputTokens": 3385,
+        "reasoningTokens": 720,
+        "cachedInputTokens": 273664,
+        "totalTokens": 330615,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 6791,
+      "changedFiles": []
+    },
+    {
+      "runId": "zustand-persist-hydration-comprehension-codeatlas-r2",
+      "taskId": "zustand-persist-hydration-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "src/middleware/persist.ts",
+          "tests/persistAsync.test.tsx",
+          "tests/persistSync.test.tsx"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "persistImpl",
+          "hydrate",
+          "hydrationVersion",
+          "clearStorage",
+          "toThenable",
+          "onRehydrateStorage"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 6965,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 34325,
+      "indexMs": 1176,
+      "packetMs": 909,
+      "packetTokens": 7577,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 32,
+      "packetDeferred": 0,
+      "tokenUsage": {
+        "inputTokens": 324956,
+        "outputTokens": 3096,
+        "reasoningTokens": 661,
+        "cachedInputTokens": 277376,
+        "totalTokens": 328052,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 6965,
+      "changedFiles": []
+    },
+    {
+      "runId": "zustand-devtools-comprehension-baseline-r1",
+      "taskId": "zustand-devtools-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": false,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "src/middleware/devtools.ts"
+        ],
+        "pathMisses": [
+          "tests/devtools.test.tsx"
+        ],
+        "symbolHits": [
+          "devtoolsImpl",
+          "trackedConnections",
+          "extractConnectionInformation",
+          "parseJsonThen",
+          "dispatchFromDevtools",
+          "serialize"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 0.5,
+        "symbolRecall": 1,
+        "evidenceRecall": 0.75,
+        "complete": false,
+        "answerChars": 5267,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": false
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 39100,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 286538,
+        "outputTokens": 3662,
+        "reasoningTokens": 1310,
+        "cachedInputTokens": 244736,
+        "totalTokens": 290200,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 5267,
+      "changedFiles": []
+    },
+    {
+      "runId": "zustand-devtools-comprehension-baseline-r2",
+      "taskId": "zustand-devtools-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": false,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "src/middleware/devtools.ts"
+        ],
+        "pathMisses": [
+          "tests/devtools.test.tsx"
+        ],
+        "symbolHits": [
+          "devtoolsImpl",
+          "trackedConnections",
+          "extractConnectionInformation",
+          "parseJsonThen",
+          "dispatchFromDevtools",
+          "serialize"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 0.5,
+        "symbolRecall": 1,
+        "evidenceRecall": 0.75,
+        "complete": false,
+        "answerChars": 7889,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": false
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 40448,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 335485,
+        "outputTokens": 3954,
+        "reasoningTokens": 949,
+        "cachedInputTokens": 294784,
+        "totalTokens": 339439,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 7889,
+      "changedFiles": []
+    },
+    {
+      "runId": "zustand-devtools-comprehension-codeatlas-r1",
+      "taskId": "zustand-devtools-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "src/middleware/devtools.ts",
+          "tests/devtools.test.tsx"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "devtoolsImpl",
+          "trackedConnections",
+          "extractConnectionInformation",
+          "parseJsonThen",
+          "dispatchFromDevtools",
+          "serialize"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 9683,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 42635,
+      "indexMs": 1114,
+      "packetMs": 930,
+      "packetTokens": 9698,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 30,
+      "packetDeferred": 0,
+      "tokenUsage": {
+        "inputTokens": 611647,
+        "outputTokens": 4406,
+        "reasoningTokens": 758,
+        "cachedInputTokens": 550528,
+        "totalTokens": 616053,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 9683,
+      "changedFiles": []
+    },
+    {
+      "runId": "zustand-devtools-comprehension-codeatlas-r2",
+      "taskId": "zustand-devtools-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "src/middleware/devtools.ts",
+          "tests/devtools.test.tsx"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "devtoolsImpl",
+          "trackedConnections",
+          "extractConnectionInformation",
+          "parseJsonThen",
+          "dispatchFromDevtools",
+          "serialize"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 8839,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 37641,
+      "indexMs": 1081,
+      "packetMs": 950,
+      "packetTokens": 9698,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 30,
+      "packetDeferred": 0,
+      "tokenUsage": {
+        "inputTokens": 415604,
+        "outputTokens": 4019,
+        "reasoningTokens": 626,
+        "cachedInputTokens": 360192,
+        "totalTokens": 419623,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 8839,
+      "changedFiles": []
+    },
+    {
+      "runId": "ofetch-form-urlencoded-body-baseline-r1",
+      "taskId": "ofetch-form-urlencoded-body",
+      "repo": "ofetch",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/fetch.ts"
+        ],
+        "goldHits": [
+          "src/fetch.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 66607,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 470135,
+        "outputTokens": 4923,
+        "reasoningTokens": 2313,
+        "cachedInputTokens": 443520,
+        "totalTokens": 475058,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2298
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2300
+          }
+        ]
+      },
+      "answerChars": 2124,
+      "changedFiles": [
+        "src/fetch.ts"
+      ]
+    },
+    {
+      "runId": "ofetch-form-urlencoded-body-baseline-r2",
+      "taskId": "ofetch-form-urlencoded-body",
+      "repo": "ofetch",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/fetch.ts"
+        ],
+        "goldHits": [
+          "src/fetch.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 62470,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 313113,
+        "outputTokens": 3583,
+        "reasoningTokens": 947,
+        "cachedInputTokens": 285440,
+        "totalTokens": 316696,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2381
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2541
+          }
+        ]
+      },
+      "answerChars": 2049,
+      "changedFiles": [
+        "src/fetch.ts"
+      ]
+    },
+    {
+      "runId": "ofetch-form-urlencoded-body-codeatlas-r1",
+      "taskId": "ofetch-form-urlencoded-body",
+      "repo": "ofetch",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/fetch.ts"
+        ],
+        "goldHits": [
+          "src/fetch.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 78264,
+      "indexMs": 254,
+      "packetMs": 320,
+      "packetTokens": 5980,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 21,
+      "packetDeferred": 3,
+      "tokenUsage": {
+        "inputTokens": 714791,
+        "outputTokens": 6883,
+        "reasoningTokens": 2938,
+        "cachedInputTokens": 678784,
+        "totalTokens": 721674,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2545
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2348
+          }
+        ]
+      },
+      "answerChars": 2240,
+      "changedFiles": [
+        "src/fetch.ts"
+      ]
+    },
+    {
+      "runId": "ofetch-form-urlencoded-body-codeatlas-r2",
+      "taskId": "ofetch-form-urlencoded-body",
+      "repo": "ofetch",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/fetch.ts"
+        ],
+        "goldHits": [
+          "src/fetch.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 157069,
+      "indexMs": 237,
+      "packetMs": 298,
+      "packetTokens": 5980,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 21,
+      "packetDeferred": 3,
+      "tokenUsage": {
+        "inputTokens": 1383062,
+        "outputTokens": 9164,
+        "reasoningTokens": 3335,
+        "cachedInputTokens": 1304320,
+        "totalTokens": 1392226,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2455
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2510
+          }
+        ]
+      },
+      "answerChars": 2653,
+      "changedFiles": [
+        "src/fetch.ts"
+      ]
+    },
+    {
+      "runId": "ofetch-headers-after-onrequest-baseline-r1",
+      "taskId": "ofetch-headers-after-onrequest",
+      "repo": "ofetch",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/fetch.ts"
+        ],
+        "goldHits": [
+          "src/fetch.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 40827,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 292992,
+        "outputTokens": 2572,
+        "reasoningTokens": 906,
+        "cachedInputTokens": 274304,
+        "totalTokens": 295564,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2007
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1893
+          }
+        ]
+      },
+      "answerChars": 1545,
+      "changedFiles": [
+        "src/fetch.ts"
+      ]
+    },
+    {
+      "runId": "ofetch-headers-after-onrequest-baseline-r2",
+      "taskId": "ofetch-headers-after-onrequest",
+      "repo": "ofetch",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/fetch.ts"
+        ],
+        "goldHits": [
+          "src/fetch.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 46048,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 276072,
+        "outputTokens": 3375,
+        "reasoningTokens": 1291,
+        "cachedInputTokens": 254720,
+        "totalTokens": 279447,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2109
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1927
+          }
+        ]
+      },
+      "answerChars": 1790,
+      "changedFiles": [
+        "src/fetch.ts"
+      ]
+    },
+    {
+      "runId": "ofetch-headers-after-onrequest-codeatlas-r1",
+      "taskId": "ofetch-headers-after-onrequest",
+      "repo": "ofetch",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/fetch.ts"
+        ],
+        "goldHits": [
+          "src/fetch.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 62332,
+      "indexMs": 297,
+      "packetMs": 299,
+      "packetTokens": 5620,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 19,
+      "packetDeferred": 3,
+      "tokenUsage": {
+        "inputTokens": 468246,
+        "outputTokens": 3705,
+        "reasoningTokens": 1429,
+        "cachedInputTokens": 438912,
+        "totalTokens": 471951,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2132
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2117
+          }
+        ]
+      },
+      "answerChars": 2064,
+      "changedFiles": [
+        "src/fetch.ts"
+      ]
+    },
+    {
+      "runId": "ofetch-headers-after-onrequest-codeatlas-r2",
+      "taskId": "ofetch-headers-after-onrequest",
+      "repo": "ofetch",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/fetch.ts"
+        ],
+        "goldHits": [
+          "src/fetch.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 52545,
+      "indexMs": 549,
+      "packetMs": 285,
+      "packetTokens": 5620,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 19,
+      "packetDeferred": 3,
+      "tokenUsage": {
+        "inputTokens": 449126,
+        "outputTokens": 4575,
+        "reasoningTokens": 1512,
+        "cachedInputTokens": 417152,
+        "totalTokens": 453701,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2120
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2214
+          }
+        ]
+      },
+      "answerChars": 2269,
+      "changedFiles": [
+        "src/fetch.ts"
+      ]
+    },
+    {
+      "runId": "ofetch-pipeline-comprehension-baseline-r1",
+      "taskId": "ofetch-pipeline-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [
+          "src/fetch.ts",
+          "src/utils.ts",
+          "src/error.ts",
+          "src/utils.url.ts"
+        ],
+        "pathMisses": [],
+        "symbolHits": [
+          "createFetch",
+          "$fetchRaw",
+          "resolveFetchOptions",
+          "callHooks",
+          "isJSONSerializable",
+          "detectResponseType",
+          "createFetchError"
+        ],
+        "symbolMisses": [],
+        "pathRecall": 1,
+        "symbolRecall": 1,
+        "evidenceRecall": 1,
+        "complete": true,
+        "answerChars": 5873,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": true
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 31735,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 130828,
+        "outputTokens": 3019,
+        "reasoningTokens": 943,
+        "cachedInputTokens": 111360,
+        "totalTokens": 133847,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 5873,
+      "changedFiles": []
+    },
+    {
+      "runId": "ofetch-pipeline-comprehension-baseline-r2",
+      "taskId": "ofetch-pipeline-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": false,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [],
+        "pathMisses": [
+          "src/fetch.ts",
+          "src/utils.ts",
+          "src/error.ts",
+          "src/utils.url.ts"
+        ],
+        "symbolHits": [],
+        "symbolMisses": [
+          "createFetch",
+          "$fetchRaw",
+          "resolveFetchOptions",
+          "callHooks",
+          "isJSONSerializable",
+          "detectResponseType",
+          "createFetchError"
+        ],
+        "pathRecall": 0,
+        "symbolRecall": 0,
+        "evidenceRecall": 0,
+        "complete": false,
+        "answerChars": 0,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": false
+      },
+      "agentExitCode": 1,
+      "agentTimedOut": false,
+      "agentDurationMs": 5547,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": null,
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 0,
+      "changedFiles": []
+    },
+    {
+      "runId": "ofetch-pipeline-comprehension-codeatlas-r1",
+      "taskId": "ofetch-pipeline-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": false,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [],
+        "pathMisses": [
+          "src/fetch.ts",
+          "src/utils.ts",
+          "src/error.ts",
+          "src/utils.url.ts"
+        ],
+        "symbolHits": [],
+        "symbolMisses": [
+          "createFetch",
+          "$fetchRaw",
+          "resolveFetchOptions",
+          "callHooks",
+          "isJSONSerializable",
+          "detectResponseType",
+          "createFetchError"
+        ],
+        "pathRecall": 0,
+        "symbolRecall": 0,
+        "evidenceRecall": 0,
+        "complete": false,
+        "answerChars": 0,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": false
+      },
+      "agentExitCode": 1,
+      "agentTimedOut": false,
+      "agentDurationMs": 4905,
+      "indexMs": 330,
+      "packetMs": 293,
+      "packetTokens": 5547,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 22,
+      "packetDeferred": 1,
+      "tokenUsage": null,
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 0,
+      "changedFiles": []
+    },
+    {
+      "runId": "ofetch-pipeline-comprehension-codeatlas-r2",
+      "taskId": "ofetch-pipeline-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": false,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [],
+        "pathMisses": [
+          "src/fetch.ts",
+          "src/utils.ts",
+          "src/error.ts",
+          "src/utils.url.ts"
+        ],
+        "symbolHits": [],
+        "symbolMisses": [
+          "createFetch",
+          "$fetchRaw",
+          "resolveFetchOptions",
+          "callHooks",
+          "isJSONSerializable",
+          "detectResponseType",
+          "createFetchError"
+        ],
+        "pathRecall": 0,
+        "symbolRecall": 0,
+        "evidenceRecall": 0,
+        "complete": false,
+        "answerChars": 0,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": false
+      },
+      "agentExitCode": 1,
+      "agentTimedOut": false,
+      "agentDurationMs": 4908,
+      "indexMs": 286,
+      "packetMs": 273,
+      "packetTokens": 5547,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 22,
+      "packetDeferred": 1,
+      "tokenUsage": null,
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 0,
+      "changedFiles": []
+    },
+    {
+      "runId": "ofetch-retry-abort-comprehension-baseline-r1",
+      "taskId": "ofetch-retry-abort-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": false,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [],
+        "pathMisses": [
+          "src/fetch.ts",
+          "src/error.ts",
+          "src/utils.ts",
+          "src/types.ts"
+        ],
+        "symbolHits": [],
+        "symbolMisses": [
+          "onError",
+          "retryStatusCodes",
+          "isPayloadMethod",
+          "createFetchError",
+          "FetchError",
+          "retryDelay"
+        ],
+        "pathRecall": 0,
+        "symbolRecall": 0,
+        "evidenceRecall": 0,
+        "complete": false,
+        "answerChars": 0,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": false
+      },
+      "agentExitCode": 1,
+      "agentTimedOut": false,
+      "agentDurationMs": 4891,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": null,
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 0,
+      "changedFiles": []
+    },
+    {
+      "runId": "ofetch-retry-abort-comprehension-baseline-r2",
+      "taskId": "ofetch-retry-abort-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": false,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [],
+        "pathMisses": [
+          "src/fetch.ts",
+          "src/error.ts",
+          "src/utils.ts",
+          "src/types.ts"
+        ],
+        "symbolHits": [],
+        "symbolMisses": [
+          "onError",
+          "retryStatusCodes",
+          "isPayloadMethod",
+          "createFetchError",
+          "FetchError",
+          "retryDelay"
+        ],
+        "pathRecall": 0,
+        "symbolRecall": 0,
+        "evidenceRecall": 0,
+        "complete": false,
+        "answerChars": 0,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": false
+      },
+      "agentExitCode": 1,
+      "agentTimedOut": false,
+      "agentDurationMs": 5139,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": null,
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 0,
+      "changedFiles": []
+    },
+    {
+      "runId": "ofetch-retry-abort-comprehension-codeatlas-r1",
+      "taskId": "ofetch-retry-abort-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": false,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [],
+        "pathMisses": [
+          "src/fetch.ts",
+          "src/error.ts",
+          "src/utils.ts",
+          "src/types.ts"
+        ],
+        "symbolHits": [],
+        "symbolMisses": [
+          "onError",
+          "retryStatusCodes",
+          "isPayloadMethod",
+          "createFetchError",
+          "FetchError",
+          "retryDelay"
+        ],
+        "pathRecall": 0,
+        "symbolRecall": 0,
+        "evidenceRecall": 0,
+        "complete": false,
+        "answerChars": 0,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": false
+      },
+      "agentExitCode": 1,
+      "agentTimedOut": false,
+      "agentDurationMs": 4872,
+      "indexMs": 350,
+      "packetMs": 377,
+      "packetTokens": 5193,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 20,
+      "packetDeferred": 1,
+      "tokenUsage": null,
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 0,
+      "changedFiles": []
+    },
+    {
+      "runId": "ofetch-retry-abort-comprehension-codeatlas-r2",
+      "taskId": "ofetch-retry-abort-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": false,
+      "score": {
+        "family": "comprehension",
+        "pathHits": [],
+        "pathMisses": [
+          "src/fetch.ts",
+          "src/error.ts",
+          "src/utils.ts",
+          "src/types.ts"
+        ],
+        "symbolHits": [],
+        "symbolMisses": [
+          "onError",
+          "retryStatusCodes",
+          "isPayloadMethod",
+          "createFetchError",
+          "FetchError",
+          "retryDelay"
+        ],
+        "pathRecall": 0,
+        "symbolRecall": 0,
+        "evidenceRecall": 0,
+        "complete": false,
+        "answerChars": 0,
+        "changedFiles": [],
+        "readOnly": true,
+        "solved": false
+      },
+      "agentExitCode": 1,
+      "agentTimedOut": false,
+      "agentDurationMs": 5004,
+      "indexMs": 254,
+      "packetMs": 279,
+      "packetTokens": 5193,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 20,
+      "packetDeferred": 1,
+      "tokenUsage": null,
+      "test": {
+        "patchApplied": null,
+        "patchError": null,
+        "verify": [],
+        "regression": []
+      },
+      "answerChars": 0,
+      "changedFiles": []
+    },
+    {
+      "runId": "zustand-devtools-persist-actions-baseline-r1",
+      "taskId": "zustand-devtools-persist-actions",
+      "repo": "zustand",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": false,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "pnpm-workspace.yaml"
+        ],
+        "goldHits": [],
+        "goldFileRecall": 0,
+        "scopeViolations": [
+          "pnpm-workspace.yaml"
+        ],
+        "testsPass": false,
+        "regressionPass": false,
+        "solved": false,
+        "testPatchError": null
+      },
+      "agentExitCode": 1,
+      "agentTimedOut": false,
+      "agentDurationMs": 5311,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": null,
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 3309
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 6174
+          }
+        ]
+      },
+      "answerChars": 0,
+      "changedFiles": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    {
+      "runId": "zustand-devtools-persist-actions-baseline-r2",
+      "taskId": "zustand-devtools-persist-actions",
+      "repo": "zustand",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": false,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [],
+        "goldHits": [],
+        "goldFileRecall": 0,
+        "scopeViolations": [],
+        "testsPass": false,
+        "regressionPass": false,
+        "solved": false,
+        "testPatchError": null
+      },
+      "agentExitCode": 1,
+      "agentTimedOut": false,
+      "agentDurationMs": 5048,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": null,
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 2969
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 6731
+          }
+        ]
+      },
+      "answerChars": 0,
+      "changedFiles": []
+    },
+    {
+      "runId": "zustand-devtools-persist-actions-codeatlas-r1",
+      "taskId": "zustand-devtools-persist-actions",
+      "repo": "zustand",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/middleware/persist.ts"
+        ],
+        "goldHits": [
+          "src/middleware/persist.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 94292,
+      "indexMs": 2774,
+      "packetMs": 1398,
+      "packetTokens": 7771,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 22,
+      "packetDeferred": 0,
+      "tokenUsage": {
+        "inputTokens": 550468,
+        "outputTokens": 3344,
+        "reasoningTokens": 1043,
+        "cachedInputTokens": 517376,
+        "totalTokens": 553812,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4401
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6836
+          }
+        ]
+      },
+      "answerChars": 2064,
+      "changedFiles": [
+        "src/middleware/persist.ts"
+      ]
+    },
+    {
+      "runId": "zustand-devtools-persist-actions-codeatlas-r2",
+      "taskId": "zustand-devtools-persist-actions",
+      "repo": "zustand",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/middleware/persist.ts"
+        ],
+        "goldHits": [
+          "src/middleware/persist.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 79451,
+      "indexMs": 1362,
+      "packetMs": 818,
+      "packetTokens": 7771,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 22,
+      "packetDeferred": 0,
+      "tokenUsage": {
+        "inputTokens": 340825,
+        "outputTokens": 3572,
+        "reasoningTokens": 860,
+        "cachedInputTokens": 305152,
+        "totalTokens": 344397,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5146
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 9008
+          }
+        ]
+      },
+      "answerChars": 1980,
+      "changedFiles": [
+        "src/middleware/persist.ts"
+      ]
+    },
+    {
+      "runId": "zustand-clearstorage-hydration-race-baseline-r1",
+      "taskId": "zustand-clearstorage-hydration-race",
+      "repo": "zustand",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/middleware/persist.ts"
+        ],
+        "goldHits": [
+          "src/middleware/persist.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 73912,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 506621,
+        "outputTokens": 4225,
+        "reasoningTokens": 1150,
+        "cachedInputTokens": 474752,
+        "totalTokens": 510846,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5030
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7716
+          }
+        ]
+      },
+      "answerChars": 1805,
+      "changedFiles": [
+        "src/middleware/persist.ts"
+      ]
+    },
+    {
+      "runId": "zustand-clearstorage-hydration-race-baseline-r2",
+      "taskId": "zustand-clearstorage-hydration-race",
+      "repo": "zustand",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [
+          "tests/persistAsync.test.tsx"
+        ],
+        "changedSource": [
+          "src/middleware/persist.ts"
+        ],
+        "goldHits": [
+          "src/middleware/persist.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 127044,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 443267,
+        "outputTokens": 3093,
+        "reasoningTokens": 594,
+        "cachedInputTokens": 411648,
+        "totalTokens": 446360,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3847
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6315
+          }
+        ]
+      },
+      "answerChars": 1652,
+      "changedFiles": [
+        "src/middleware/persist.ts",
+        "tests/persistAsync.test.tsx"
+      ]
+    },
+    {
+      "runId": "zustand-clearstorage-hydration-race-codeatlas-r1",
+      "taskId": "zustand-clearstorage-hydration-race",
+      "repo": "zustand",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/middleware/persist.ts"
+        ],
+        "goldHits": [
+          "src/middleware/persist.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 88866,
+      "indexMs": 1687,
+      "packetMs": 1002,
+      "packetTokens": 5898,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 22,
+      "packetDeferred": 1,
+      "tokenUsage": {
+        "inputTokens": 914887,
+        "outputTokens": 3613,
+        "reasoningTokens": 1028,
+        "cachedInputTokens": 874240,
+        "totalTokens": 918500,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 8971
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 11669
+          }
+        ]
+      },
+      "answerChars": 2356,
+      "changedFiles": [
+        "src/middleware/persist.ts"
+      ]
+    },
+    {
+      "runId": "zustand-clearstorage-hydration-race-codeatlas-r2",
+      "taskId": "zustand-clearstorage-hydration-race",
+      "repo": "zustand",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 2,
+      "solved": true,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "src/middleware/persist.ts"
+        ],
+        "goldHits": [
+          "src/middleware/persist.ts"
+        ],
+        "goldFileRecall": 1,
+        "scopeViolations": [],
+        "testsPass": true,
+        "regressionPass": true,
+        "solved": true,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 58874,
+      "indexMs": 2807,
+      "packetMs": 1759,
+      "packetTokens": 5898,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 22,
+      "packetDeferred": 1,
+      "tokenUsage": {
+        "inputTokens": 386884,
+        "outputTokens": 3634,
+        "reasoningTokens": 1084,
+        "cachedInputTokens": 355200,
+        "totalTokens": 390518,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3440
+          }
+        ],
+        "regression": [
+          {
+            "command": "corepack",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7482
+          }
+        ]
+      },
+      "answerChars": 2416,
+      "changedFiles": [
+        "src/middleware/persist.ts"
+      ]
+    }
+  ],
+  "rawTextLimit": 24000
+}

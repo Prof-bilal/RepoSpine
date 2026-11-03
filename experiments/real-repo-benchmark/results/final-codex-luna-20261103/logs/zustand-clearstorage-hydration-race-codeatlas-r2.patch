@@ -1,0 +1,13 @@
+diff --git c/src/middleware/persist.ts w/src/middleware/persist.ts
+index e7c0682..7f26eac 100644
+--- c/src/middleware/persist.ts
++++ w/src/middleware/persist.ts
+@@ -346,6 +346,8 @@ const persistImpl: PersistImpl = (config, baseOptions) => (set, get, api) => {
+       }
+     },
+     clearStorage: () => {
++      // Invalidate any in-flight hydration so it cannot restore the cleared state
++      hydrationVersion++
+       storage?.removeItem(options.name)
+     },
+     getOptions: () => options,

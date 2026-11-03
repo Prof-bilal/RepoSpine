@@ -29,9 +29,15 @@ import type {
 } from "@prof-bilal/atlas-core";
 import { buildSnapshot } from "@prof-bilal/atlas-hashing";
 import {
+  type GoalActionCheck,
+  type GoalBaselineReport,
+  type GoalContractDiff,
   behavioralDifferential,
+  checkGoalAction,
   createProofEngine,
+  diffGoalContracts,
   evaluateGoalSatisfaction,
+  projectGoalBaseline,
   projectGoalCoverage,
   projectProofGraph,
   proposeGoalDraft,
@@ -41,14 +47,25 @@ import type { FilePath } from "@prof-bilal/atlas-shared";
 import { ProofStore } from "@prof-bilal/atlas-storage";
 import { withUsageTracking } from "@prof-bilal/atlas-usage";
 import { denyFilter } from "../context-integration/deny";
-import { buildWorkPacket, renderWorkPacket } from "../context-integration/work-packet";
+import { buildWorkPacket, packetPath, renderWorkPacket } from "../context-integration/work-packet";
 import { createContextSDK } from "../context/sdk";
 import { indexProject } from "../indexing/indexer";
 import { scanProjectOverview } from "../indexing/scan";
 import { createVerifier } from "../verifier";
 import { type Watcher, createWatcher } from "../watch/watcher";
+import { type GoalCockpit, projectGoalCockpit } from "./cockpit";
 import { historicalCoupling } from "./history";
 import { publicContracts, semanticHash } from "./semantic";
+export {
+  type GoalCockpit,
+  projectGoalCockpit,
+  renderGoalCockpit,
+  renderGoalReceipt,
+} from "./cockpit";
+export type { GoalContractDiff } from "@prof-bilal/atlas-proof";
+export { GOAL_RECEIPT_SCHEMA } from "@prof-bilal/atlas-proof";
+export type { GoalActionCheck } from "@prof-bilal/atlas-proof";
+export type { GoalBaselineReport } from "@prof-bilal/atlas-proof";
 
 export interface ApprovedProofCommand {
   readonly config: VerifyCommandConfig;
@@ -56,6 +73,14 @@ export interface ApprovedProofCommand {
   readonly level: 2 | 3 | 4;
   /** Explicit host-declared investigation mapping, not inferred from exit status. */
   readonly investigates?: readonly string[];
+}
+export interface GoalRegressionEvent {
+  readonly changeId: string;
+  readonly satisfiedRevision: string;
+  readonly observedRevision: string;
+  readonly goalStatus: Exclude<GoalSatisfactionReport["status"], "SATISFIED">;
+  readonly blockers: GoalSatisfactionReport["blockers"];
+  readonly changedArtifacts: readonly string[];
 }
 export interface ApprovedRuntimeProof {
   readonly target: HttpProbeTarget;
@@ -84,6 +109,14 @@ export interface ProofSDKOptions {
   };
 }
 export interface ProofSDK extends ProofPort, GoalPort {
+  goalBaseline(changeId: string): Promise<GoalBaselineReport>;
+  checkAction(
+    changeId: string,
+    paths: readonly string[],
+    expectedRevision?: string,
+  ): Promise<GoalActionCheck>;
+  goalDiff(changeId: string, fromVersion?: number): Promise<GoalContractDiff>;
+  cockpit(changeId: string): Promise<GoalCockpit>;
   /** Agent-reported misses affect investigation ranking only, after repeated observations. */
   recordAgentMiss(changeId: string, paths: readonly string[], reason: string): Promise<void>;
   history(
@@ -94,6 +127,8 @@ export interface ProofSDK extends ProofPort, GoalPort {
   watch(options?: {
     debounceMs?: number;
     onChange?: (report: ProofReport) => void;
+    /** Reports loss of satisfaction, which may mean stale evidence rather than failed behavior. */
+    onGoalRegression?: (event: GoalRegressionEvent) => void;
     onError?: (error: Error) => void;
   }): Promise<Watcher>;
   propose(
@@ -672,6 +707,38 @@ export async function createProofSDK(initialOptions: ProofSDKOptions): Promise<P
   };
   const api: ProofSDK = {
     ...engine,
+    goalBaseline: (id) => locked(async () => projectGoalBaseline(await engine.check(id))),
+    checkAction: (id, paths, expectedRevision) =>
+      locked(async () => {
+        if (
+          !Array.isArray(paths) ||
+          paths.length > 64 ||
+          paths.some((path) => typeof path !== "string" || path.length > 1000)
+        )
+          throw new Error("Invalid proposed action paths.");
+        const normalized = paths.map((path) =>
+          packetPath(root, path === "." ? path : safePath(path)),
+        );
+        return checkGoalAction(await engine.check(id), normalized, expectedRevision);
+      }),
+    goalDiff: (id, fromVersion) =>
+      locked(async () => {
+        const report = await engine.check(id);
+        const current = report.session.goalContract;
+        const history = report.session.goalContractHistory ?? [];
+        if (fromVersion !== undefined && (!Number.isSafeInteger(fromVersion) || fromVersion < 1))
+          throw new Error("Goal version must be a positive integer.");
+        const previous =
+          fromVersion === undefined
+            ? history.filter((item) => item.version < (current?.version ?? 0)).at(-1)
+            : [...history, ...(current ? [current] : [])].find(
+                (item) => item.version === fromVersion,
+              );
+        if (fromVersion !== undefined && !previous)
+          throw new Error("Goal version is not retained.");
+        return diffGoalContracts(previous, current);
+      }),
+    cockpit: (id) => locked(async () => projectGoalCockpit(await engine.check(id))),
     begin: (input) =>
       locked(() => {
         if (
@@ -835,6 +902,33 @@ export async function createProofSDK(initialOptions: ProofSDKOptions): Promise<P
       }),
     async watch(watchOptions = {}) {
       if (closed) throw new Error("Proof SDK is closed.");
+      const observedGoals = new Map<
+        string,
+        { revision: string; status: GoalSatisfactionReport["status"] }
+      >();
+      const emitRegression = (report: ProofReport, satisfiedRevision: string): void => {
+        const goal = report.goal;
+        if (!goal || goal.status === "SATISFIED") return;
+        watchOptions.onGoalRegression?.({
+          changeId: report.session.id,
+          satisfiedRevision,
+          observedRevision: report.session.current.id,
+          goalStatus: goal.status,
+          blockers: goal.blockers,
+          changedArtifacts: report.changedArtifacts,
+        });
+      };
+      for (const id of store.listIds()) {
+        const report = await api.check(id);
+        const baseline = projectGoalBaseline(report);
+        if (baseline.regressed && baseline.baseline)
+          emitRegression(report, baseline.baseline.revision);
+        if (report.goal)
+          observedGoals.set(id, {
+            revision: report.session.current.id,
+            status: report.goal.status,
+          });
+      }
       let metadataPaths: string[] = [];
       try {
         const result = await runFile(
@@ -870,6 +964,13 @@ export async function createProofSDK(initialOptions: ProofSDKOptions): Promise<P
           for (const id of store.listIds()) {
             if (closed) return;
             const report = await api.check(id);
+            const previous = observedGoals.get(id);
+            const goal = report.goal;
+            if (goal) {
+              observedGoals.set(id, { revision: report.session.current.id, status: goal.status });
+              if (previous?.status === "SATISFIED" && goal.status !== "SATISFIED")
+                emitRegression(report, previous.revision);
+            }
             watchOptions.onChange?.(report);
           }
         },

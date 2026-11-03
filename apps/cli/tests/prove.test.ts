@@ -81,6 +81,16 @@ describe("atlas prove CLI", () => {
       await invoke(["adopt", id, "--input", adoption]);
       const goals = await invoke(["goals", id]);
       expect(goals.status).toBe("UNDETERMINED");
+      expect((await invoke(["diff", id])).toVersion).toBe(1);
+      expect((await invoke(["diff", id, "--from-version", "1"])).changes).toEqual([]);
+      const next = await invoke(["next-action", id]);
+      expect(next.revision).toBeTruthy();
+      expect(next.blockers.length).toBeGreaterThan(0);
+      await createCli().parseAsync(["goal", "goals", id, "--repo", root, "--human"], {
+        from: "user",
+      });
+      expect(String(output.mock.calls.at(-1)?.[0])).toContain("Goal: UNDETERMINED");
+      expect(String(output.mock.calls.at(-1)?.[0])).toContain("Next verification:");
       const coverage = await invoke(["coverage", id]);
       expect(coverage.coverage.status).toBe("partial");
       await invoke(["verify", id, "--node", node.id]);
@@ -94,6 +104,13 @@ describe("atlas prove CLI", () => {
       process.exitCode = 0;
       await invoke([id, "--require-goal"]);
       expect(process.exitCode).toBe(1);
+      process.exitCode = 0;
+      const gated = await invoke(["gate", id]);
+      expect(gated.goalStatus).toBe("UNDETERMINED");
+      expect(process.exitCode).toBe(1);
+      const schema = await invoke(["schema"]);
+      expect(schema.$schema).toContain("2020-12");
+      expect(schema.required).toContain("goalStatus");
     } finally {
       process.exitCode = previousCode;
       output.mockRestore();

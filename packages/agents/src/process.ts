@@ -33,9 +33,10 @@ export type SpawnFn = (
     env?: NodeJS.ProcessEnv;
     shell: boolean;
     /**
-     * How the child's stdio are wired: `"pipe"` (captured), `"ignore"`
-     * (detached), or `"inherit"` (interactive terminal handoff — the child
-     * shares the parent's stdin/stdout/stderr).
+     * How the child's stdio are wired: `"pipe"` (captured stdout/stderr, with
+     * stdin deliberately ignored), `"ignore"` (detached), or `"inherit"`
+     * (interactive terminal handoff — the child shares the parent's
+     * stdin/stdout/stderr).
      */
     stdio?: "pipe" | "ignore" | "inherit";
   },
@@ -49,14 +50,24 @@ export type SpawnFn = (
  * command string is constructed from repository or user input.
  */
 export const nodeSpawnFn: SpawnFn = (command, args, options) => {
+  // A captured child gets stdout/stderr pipes but an ignored stdin. Agents such
+  // as OpenCode read stdin when it is a pipe and wait for EOF, which a caller
+  // that never writes to stdin would never provide.
+  const spawnOptions = {
+    ...options,
+    stdio:
+      options.stdio === "inherit" || options.stdio === "ignore"
+        ? options.stdio
+        : (["ignore", "pipe", "pipe"] as ("ignore" | "pipe")[]),
+  };
   if (process.platform === "win32" && [".cmd", ".bat"].includes(extname(command).toLowerCase())) {
     return nodeSpawn(
       process.env["ComSpec"] ?? "cmd.exe",
       ["/d", "/s", "/c", command, ...args],
-      options,
+      spawnOptions,
     ) as unknown as SpawnedProcess;
   }
-  return nodeSpawn(command, args, options) as unknown as SpawnedProcess;
+  return nodeSpawn(command, args, spawnOptions) as unknown as SpawnedProcess;
 };
 
 /** What to launch and how to supervise it. */

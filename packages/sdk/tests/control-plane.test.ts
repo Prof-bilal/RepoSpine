@@ -122,6 +122,34 @@ function verifier(verdict: VerificationReport["verdict"] = "pass"): VerifierPort
 const verifyConfig = { enabled: true, commands: { tests: { command: "test", args: [] } } };
 
 describe("work packet compiler", () => {
+  it("includes revision-bound goal blockers through the host proof port and budgets them", async () => {
+    const { root, sdk } = await fixture();
+    const proof = await createProofSDK({ repositoryPath: root });
+    try {
+      const started = await proof.begin({ goal: "Explain double" });
+      const request = { task: "Explain double", changeId: started.session.id, maxTokens: 8000 };
+      const legacy = await buildWorkPacket(sdk, request);
+      expect(legacy.goalContext).toBeUndefined();
+      const packet = await buildWorkPacket(sdk, request, proof);
+      expect(packet.goalContext?.revision).toBe(started.session.current.id);
+      expect(packet.goalContext?.evaluation.status).toBe("UNDETERMINED");
+      expect(packet.goalContext?.evaluation.blockers.length).toBeGreaterThan(0);
+      expect(renderWorkPacket(packet)).toContain("goalContext");
+      expect(packet.id).not.toBe(legacy.id);
+      expect(estimateTokens(renderWorkPacket(packet))).toBeLessThanOrEqual(8000);
+      await expect(buildWorkPacket(sdk, { ...request, changeId: "bad" }, proof)).rejects.toThrow(
+        "Invalid linked",
+      );
+      await expect(
+        buildWorkPacket(sdk, request, {
+          check: async () => ({ ...started, session: { ...started.session, id: "other" } }),
+        }),
+      ).rejects.toThrow("session mismatch");
+    } finally {
+      proof.close();
+      sdk.close();
+    }
+  });
   it("is deterministic, range-aware, scoped, and content-addressed", async () => {
     const { sdk } = await fixture();
     try {
@@ -350,6 +378,103 @@ describe("control plane lifecycle", () => {
 });
 
 describe("control plane safety and recovery", () => {
+  it("requires goal satisfaction when opted in even with proven obligations and passing tests", async () => {
+    const { root, sdk } = await fixture();
+    const proof = await createProofSDK({ repositoryPath: root });
+    const sessions = sessionPort(root);
+    try {
+      const started = await proof.begin({
+        goal: "Explain double",
+        proposals: [
+          {
+            key: "check",
+            kind: "ProofObligation",
+            statement: "JWT absent",
+            minimumLevel: 1,
+            action: { kind: "text-absent", paths: ["."], target: "JWT" },
+          },
+          {
+            key: "goal",
+            kind: "Requirement",
+            statement: "JWT absent",
+            minimumLevel: 1,
+            dependsOn: ["check"],
+          },
+        ],
+      });
+      const node = started.session.nodes.find((item) => item.action !== null);
+      if (!node) throw new Error("Missing obligation");
+      await proof.verify(started.session.id, node.id);
+      const plane = createControlPlane({
+        context: sdk,
+        integration: createContextIntegration({ context: sdk, sessions: sessions.port }),
+        sessions: sessions.port,
+        verifier: verifier(),
+        proof,
+      });
+      const input = {
+        task: "Explain double",
+        provider: "agent-a",
+        changeId: started.session.id,
+        verifyConfig,
+      };
+      const result = await plane.run({ ...input, requireGoal: true });
+      expect(result.proofReceipt?.completion).toBe("proven");
+      expect(result.proofReceipt).toHaveProperty("goalStatus", "UNDETERMINED");
+      expect(result.handoff.state).toBe("blocked");
+      expect(result.handoff.failures.join(" ")).toContain("goal gate UNDETERMINED");
+      expect((await loadTaskLedger(root, result.taskId))?.control?.requireGoal).toBe(true);
+      const resumed = await plane.run({
+        ...input,
+        provider: "agent-b",
+        taskId: result.taskId,
+        resume: true,
+      });
+      expect(resumed.handoff.state).toBe("blocked");
+      expect(resumed.packet.requireGoal).toBe(true);
+      expect(sessions.prompts.at(-1)).toContain('"requireGoal":true');
+      await expect(
+        plane.run({ ...input, taskId: result.taskId, resume: true, requireGoal: false }),
+      ).rejects.toThrow("Cannot weaken");
+      const handoffIntegration = createContextIntegration({
+        context: sdk,
+        sessions: sessions.port,
+      });
+      const handoffInput = {
+        taskId: result.taskId,
+        repositoryPath: root,
+        provider: "agent-c",
+        deliveryMode: "workPacket" as const,
+      };
+      const missingObserver = await handoffIntegration.handoff(handoffInput);
+      expect(missingObserver.ok).toBe(false);
+      expect(
+        (await handoffIntegration.launch({ ...handoffInput, task: "Explain double" })).ok,
+      ).toBe(false);
+      const changedGoal = await handoffIntegration.handoff({
+        ...handoffInput,
+        goalProof: proof,
+        changeId: "a".repeat(32),
+      });
+      expect(changedGoal.ok).toBe(false);
+      const weakened = await handoffIntegration.handoff({
+        ...handoffInput,
+        goalProof: proof,
+        requireGoal: false,
+      });
+      expect(weakened.ok).toBe(false);
+      const handed = await handoffIntegration.handoff({ ...handoffInput, goalProof: proof });
+      expect(handed.ok).toBe(true);
+      expect(sessions.prompts.at(-1)).toContain(started.session.id);
+      expect(sessions.prompts.at(-1)).toContain('"requireGoal":true');
+      expect(sessions.prompts.at(-1)).toContain('"goalContext"');
+      const legacy = await plane.run(input);
+      expect(legacy.handoff.state).toBe("complete");
+    } finally {
+      proof.close();
+      sdk.close();
+    }
+  });
   it("links proof state across providers and blocks false completion despite passing commands", async () => {
     const { root, sdk } = await fixture();
     const proof = await createProofSDK({ repositoryPath: root });
@@ -368,6 +493,46 @@ describe("control plane safety and recovery", () => {
       expect(first.changeId).toMatch(/^[a-f0-9]{32}$/);
       expect(first.packet.changeId).toBe(first.changeId);
       expect(sessions.prompts[0]).toContain(first.changeId);
+      expect(sessions.prompts[0]).toContain('"goalContext"');
+      expect(sessions.prompts[0]).toContain('"status":"UNDETERMINED"');
+      if (!first.changeId) throw new Error("Missing proof linkage");
+      await proof.stageGoalDraft(first.changeId, {
+        schemaVersion: 1,
+        goal: "Explain double",
+        desiredOutcomes: [
+          {
+            key: "explain",
+            statement: "Explain double",
+            priority: "MUST",
+            criterionKeys: ["check"],
+          },
+        ],
+        criteria: [
+          {
+            key: "check",
+            statement: "Explain double",
+            assertion: "review-only",
+            outcomeKeys: ["explain"],
+          },
+        ],
+        preserveCandidates: [],
+        forbiddenCandidates: [],
+        nonGoals: [],
+        openQuestions: [],
+        limitations: [],
+      });
+      await proof.adoptGoal(first.changeId, { approved: true, criterionKeys: ["check"] });
+      const promptCount = sessions.prompts.length;
+      const deniedAction = await plane.run({
+        task: "Explain double",
+        provider: "agent-a",
+        verifyConfig,
+        changeId: first.changeId,
+        proposedPaths: ["src/math.ts"],
+      });
+      expect(deniedAction.actionCheck?.status).toBe("denied");
+      expect(deniedAction.handoff.state).toBe("blocked");
+      expect(sessions.prompts).toHaveLength(promptCount);
       const ledger = await loadTaskLedger(root, first.taskId);
       expect(ledger?.changeId).toBe(first.changeId);
       const resumed = await plane.run({
@@ -631,5 +796,7 @@ describe("task event projection", () => {
       }),
     ).toThrow();
     expect(() => validateControlRecord({ ...record, scopePaths: ["../outside"] })).toThrow();
+    expect(validateControlRecord({ ...record, requireGoal: true }).requireGoal).toBe(true);
+    expect(() => validateControlRecord({ ...record, requireGoal: "true" })).toThrow("policy");
   });
 });

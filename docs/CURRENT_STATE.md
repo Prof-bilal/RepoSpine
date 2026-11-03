@@ -1,5 +1,18 @@
 # RepoSpine — Current State
 
+**Goal product follow-through — [EXPERIMENTAL]:** `atlas goal` aliases
+the existing proof lifecycle; `goals|status|check <id> --human` renders a readable
+goal cockpit through `ProofSDK.cockpit()`. `diff` compares retained adopted
+contract versions and `next-action` exposes verification suggestions. Host proof
+ports supply revision-bound goal context in WorkPackets; durable completion
+policy, action preflight, provider handoff, receipt schema/Markdown, satisfied
+baselines, regression watch and opt-in CI admission are implemented. The four-arm
+evaluation collector and adversarial metrics are implemented and tested. A matched
+one-task live smoke completed with four timeouts and no improvement claim. See
+[delivery audit](proof-system/15-goal-product-audit.md),
+[live evidence](proof-system/16-goal-live-pilot.md) and
+[behavior/limits](proof-system/14-goal-satisfaction.md).
+
 > **Brand migration:** CodeAtlas is now branded **RepoSpine**. The `atlas`
 > executable, `.codeatlas/` storage paths, MCP identifiers, and internal
 > `@prof-bilal/atlas-*` package scopes remain compatibility contracts for now;

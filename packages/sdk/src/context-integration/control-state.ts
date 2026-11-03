@@ -96,6 +96,8 @@ export function validateControlRecord(value: unknown): TaskControlRecord {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new Error("Invalid control record.");
   const record = value as Record<string, unknown>;
+  if (record["requireGoal"] !== undefined && typeof record["requireGoal"] !== "boolean")
+    throw new Error("Invalid goal completion policy.");
   const strings = (input: unknown, max: number): string[] => {
     if (
       !Array.isArray(input) ||
@@ -172,6 +174,9 @@ export function validateControlRecord(value: unknown): TaskControlRecord {
     throw new Error("Event projection mismatch.");
   return {
     scopePaths,
+    ...(record["requireGoal"] === undefined
+      ? {}
+      : { requireGoal: record["requireGoal"] as boolean }),
     events: validated,
     compacted: record["compacted"],
     handoff: {

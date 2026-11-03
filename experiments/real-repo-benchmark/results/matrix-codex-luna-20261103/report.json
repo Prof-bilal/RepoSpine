@@ -1,0 +1,373 @@
+{
+  "benchmark": "codeatlas-real-repo-agent-benchmark",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "generatedAt": "2026-11-03T03:02:26.448Z",
+  "datasetHash": "9c11b2b736e49440b00c0a3b826aa0d3",
+  "scale": {
+    "repos": 1,
+    "tasks": 1,
+    "repairTasks": 1,
+    "comprehensionTasks": 0,
+    "repetitions": 1,
+    "conditions": 2,
+    "plannedRuns": 2,
+    "observedRuns": 2
+  },
+  "validation": null,
+  "summary": {
+    "overall": {
+      "baseline": {
+        "runs": 1,
+        "solved": 0,
+        "solveRate": 0,
+        "solveRateCi": [
+          0,
+          0.7934567085261071
+        ],
+        "meanEvidenceRecall": null,
+        "meanAgentDurationMs": 73240,
+        "reportedTokenRuns": 1
+      },
+      "codeatlas": {
+        "runs": 1,
+        "solved": 0,
+        "solveRate": 0,
+        "solveRateCi": [
+          0,
+          0.7934567085261071
+        ],
+        "meanEvidenceRecall": null,
+        "meanAgentDurationMs": 55719,
+        "reportedTokenRuns": 1
+      }
+    },
+    "byFamily": [
+      {
+        "key": "repair",
+        "runs": 2,
+        "baseline": {
+          "runs": 1,
+          "solved": 0,
+          "solveRate": 0,
+          "solveRateCi": [
+            0,
+            0.7934567085261071
+          ],
+          "meanEvidenceRecall": null,
+          "meanAgentDurationMs": 73240,
+          "reportedTokenRuns": 1
+        },
+        "codeatlas": {
+          "runs": 1,
+          "solved": 0,
+          "solveRate": 0,
+          "solveRateCi": [
+            0,
+            0.7934567085261071
+          ],
+          "meanEvidenceRecall": null,
+          "meanAgentDurationMs": 55719,
+          "reportedTokenRuns": 1
+        }
+      }
+    ],
+    "byRepo": [
+      {
+        "key": "ky",
+        "runs": 2,
+        "baseline": {
+          "runs": 1,
+          "solved": 0,
+          "solveRate": 0,
+          "solveRateCi": [
+            0,
+            0.7934567085261071
+          ],
+          "meanEvidenceRecall": null,
+          "meanAgentDurationMs": 73240,
+          "reportedTokenRuns": 1
+        },
+        "codeatlas": {
+          "runs": 1,
+          "solved": 0,
+          "solveRate": 0,
+          "solveRateCi": [
+            0,
+            0.7934567085261071
+          ],
+          "meanEvidenceRecall": null,
+          "meanAgentDurationMs": 55719,
+          "reportedTokenRuns": 1
+        }
+      }
+    ],
+    "repair": {
+      "baseline": {
+        "runs": 1,
+        "solved": 0,
+        "solveRate": 0,
+        "solveRateCi": [
+          0,
+          0.7934567085261071
+        ],
+        "meanEvidenceRecall": null,
+        "meanAgentDurationMs": 73240,
+        "reportedTokenRuns": 1
+      },
+      "codeatlas": {
+        "runs": 1,
+        "solved": 0,
+        "solveRate": 0,
+        "solveRateCi": [
+          0,
+          0.7934567085261071
+        ],
+        "meanEvidenceRecall": null,
+        "meanAgentDurationMs": 55719,
+        "reportedTokenRuns": 1
+      }
+    },
+    "comprehension": {
+      "baseline": {
+        "runs": 0,
+        "solved": 0,
+        "solveRate": null,
+        "solveRateCi": null,
+        "meanEvidenceRecall": null,
+        "meanAgentDurationMs": null,
+        "reportedTokenRuns": 0
+      },
+      "codeatlas": {
+        "runs": 0,
+        "solved": 0,
+        "solveRate": null,
+        "solveRateCi": null,
+        "meanEvidenceRecall": null,
+        "meanAgentDurationMs": null,
+        "reportedTokenRuns": 0
+      }
+    },
+    "paired": [
+      {
+        "metric": "repair.solved",
+        "pairs": 1,
+        "baselineMean": 0,
+        "codeatlasMean": 0,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "ci95": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 1,
+        "deltas": [
+          0
+        ]
+      },
+      {
+        "metric": "repair.goldFileRecall",
+        "pairs": 1,
+        "baselineMean": 0.5,
+        "codeatlasMean": 0.5,
+        "meanDelta": 0,
+        "medianDelta": 0,
+        "ci95": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 1,
+        "deltas": [
+          0
+        ]
+      },
+      {
+        "metric": "comprehension.evidenceRecall",
+        "pairs": 0,
+        "baselineMean": null,
+        "codeatlasMean": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "ci95": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "deltas": []
+      },
+      {
+        "metric": "comprehension.solved",
+        "pairs": 0,
+        "baselineMean": null,
+        "codeatlasMean": null,
+        "meanDelta": null,
+        "medianDelta": null,
+        "ci95": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "deltas": []
+      },
+      {
+        "metric": "agent.durationMs",
+        "pairs": 1,
+        "baselineMean": 73240,
+        "codeatlasMean": 55719,
+        "meanDelta": -17521,
+        "medianDelta": -17521,
+        "ci95": null,
+        "wins": 0,
+        "losses": 1,
+        "ties": 0,
+        "deltas": [
+          -17521
+        ]
+      }
+    ],
+    "resources": {
+      "meanSetupMs": 0,
+      "meanIndexMs": 2194,
+      "meanPacketMs": 1170,
+      "meanPacketTokens": 13623,
+      "meanTestMs": 5068,
+      "packetFreshness": {
+        "stale": 1
+      }
+    }
+  },
+  "results": [
+    {
+      "runId": "ky-progress-empty-bodies-baseline-r1",
+      "taskId": "ky-progress-empty-bodies",
+      "repo": "ky",
+      "family": "repair",
+      "condition": "baseline",
+      "repetition": 1,
+      "solved": false,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "source/core/Ky.ts",
+          "source/utils/body.ts"
+        ],
+        "goldHits": [
+          "source/utils/body.ts"
+        ],
+        "goldFileRecall": 0.5,
+        "scopeViolations": [],
+        "testsPass": false,
+        "regressionPass": false,
+        "solved": false,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 73240,
+      "indexMs": 0,
+      "packetMs": 0,
+      "packetTokens": null,
+      "packetFreshness": null,
+      "packetFreshnessAccepted": null,
+      "packetEvidence": null,
+      "packetDeferred": null,
+      "tokenUsage": {
+        "inputTokens": 284597,
+        "outputTokens": 4192,
+        "reasoningTokens": 2082,
+        "cachedInputTokens": 246144,
+        "totalTokens": 288789,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "npx",
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 4662
+          }
+        ],
+        "regression": [
+          {
+            "command": "npx",
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 1632
+          }
+        ]
+      },
+      "answerChars": 1642,
+      "changedFiles": [
+        "source/core/Ky.ts",
+        "source/utils/body.ts"
+      ]
+    },
+    {
+      "runId": "ky-progress-empty-bodies-codeatlas-r1",
+      "taskId": "ky-progress-empty-bodies",
+      "repo": "ky",
+      "family": "repair",
+      "condition": "codeatlas",
+      "repetition": 1,
+      "solved": false,
+      "score": {
+        "family": "repair",
+        "testFilesTouchedByAgent": [],
+        "changedSource": [
+          "source/utils/body.ts"
+        ],
+        "goldHits": [
+          "source/utils/body.ts"
+        ],
+        "goldFileRecall": 0.5,
+        "scopeViolations": [],
+        "testsPass": false,
+        "regressionPass": false,
+        "solved": false,
+        "testPatchError": null
+      },
+      "agentExitCode": 0,
+      "agentTimedOut": false,
+      "agentDurationMs": 55719,
+      "indexMs": 2194,
+      "packetMs": 1170,
+      "packetTokens": 13623,
+      "packetFreshness": "stale",
+      "packetFreshnessAccepted": true,
+      "packetEvidence": 16,
+      "packetDeferred": 2,
+      "tokenUsage": {
+        "inputTokens": 500007,
+        "outputTokens": 5797,
+        "reasoningTokens": 2194,
+        "cachedInputTokens": 460544,
+        "totalTokens": 505804,
+        "provenance": "reported"
+      },
+      "test": {
+        "patchApplied": true,
+        "patchError": null,
+        "verify": [
+          {
+            "command": "npx",
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 1653
+          }
+        ],
+        "regression": [
+          {
+            "command": "npx",
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 2189
+          }
+        ]
+      },
+      "answerChars": 2325,
+      "changedFiles": [
+        "source/utils/body.ts"
+      ]
+    }
+  ],
+  "rawTextLimit": 24000
+}

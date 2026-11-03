@@ -2,8 +2,10 @@ import { resolve } from "node:path";
 import { UnknownSessionError } from "@prof-bilal/atlas-agents";
 import type {
   ClaimCheckResult,
+  ContextRequest,
   CriticConfig,
   HandoffState,
+  ProofPort,
   ProviderPort,
   Session,
   SessionOutput,
@@ -196,7 +198,11 @@ export {
 } from "./slice-store";
 
 /** Inputs to {@link ContextIntegration.buildPackage} / {@link ContextIntegration.explain}. */
-export interface BuildPackageInput extends AssembleOptions {
+export interface BuildPackageInput
+  extends AssembleOptions,
+    Pick<ContextRequest, "changeId" | "requireGoal"> {
+  /** Host proof observer for linked goal context; never supplied by repository data. */
+  readonly goalProof?: Pick<ProofPort, "check">;
   readonly priorState?: HandoffState;
   readonly task: string;
   readonly deliveryMode?: "legacy" | "workPacket";
@@ -386,7 +392,7 @@ export function createContextIntegration(
   const repo = (): string => context.config.repositoryPath;
   const packetPrompt = async (input: BuildPackageInput): Promise<Result<string>> => {
     try {
-      const packet = await buildWorkPacket(context, input);
+      const packet = await buildWorkPacket(context, input, input.goalProof);
       const policy = evaluatePacketPolicy(packet, input);
       if (policy.status !== "allowed" && policy.status !== "allowed-with-warning")
         return fail(new Error(policy.reasons.join(" ")));
@@ -448,7 +454,7 @@ export function createContextIntegration(
 
   return {
     buildWorkPacket(input: BuildPackageInput): Promise<WorkPacket> {
-      return buildWorkPacket(context, input);
+      return buildWorkPacket(context, input, input.goalProof);
     },
     async buildPackage(input: BuildPackageInput): Promise<ContextPackage> {
       const staleness = await detectStaleness(context);
@@ -479,24 +485,44 @@ export function createContextIntegration(
     },
 
     async launch(input: LaunchInput): Promise<Result<Session>> {
-      if (input.deliveryMode === "workPacket" && resolve(input.repositoryPath) !== resolve(repo()))
+      let request = input;
+      if (request.taskId) {
+        const prior = await loadTaskLedger(request.repositoryPath, request.taskId);
+        if (prior?.changeId && request.changeId && prior.changeId !== request.changeId)
+          return fail(new Error("Cannot replace the task's linked goal session."));
+        if (prior?.control?.requireGoal && request.requireGoal === false)
+          return fail(new Error("Cannot weaken the task's goal completion policy."));
+        if (prior?.changeId && (!request.goalProof || request.deliveryMode !== "workPacket"))
+          return fail(
+            new Error("Goal-linked resume requires WorkPacket delivery and a host proof observer."),
+          );
+        request = {
+          ...request,
+          ...(prior?.changeId ? { changeId: prior.changeId } : {}),
+          ...(prior?.control?.requireGoal ? { requireGoal: true } : {}),
+        };
+      }
+      if (
+        request.deliveryMode === "workPacket" &&
+        resolve(request.repositoryPath) !== resolve(repo())
+      )
         return fail(new Error("Session repository differs from the packet repository."));
-      const qualityMode = input.contextMode === "small-model-quality";
+      const qualityMode = request.contextMode === "small-model-quality";
       const requestedBudget =
-        input.deliveryMode === "workPacket"
-          ? (input.maxTokens ?? 12000)
-          : (input.budget?.maxTokensTotal ?? DEFAULT_CONTEXT_BUDGET.maxTokensTotal);
+        request.deliveryMode === "workPacket"
+          ? (request.maxTokens ?? 12000)
+          : (request.budget?.maxTokensTotal ?? DEFAULT_CONTEXT_BUDGET.maxTokensTotal);
       const planAllowance =
-        qualityMode && input.prompt === undefined && requestedBudget >= 1152 ? 640 : 0;
+        qualityMode && request.prompt === undefined && requestedBudget >= 1152 ? 640 : 0;
       const launchInput: LaunchInput =
         planAllowance === 0
-          ? input
+          ? request
           : {
-              ...input,
-              budget: { ...input.budget, maxTokensTotal: requestedBudget - planAllowance },
-              ...(input.maxTokens === undefined
+              ...request,
+              budget: { ...request.budget, maxTokensTotal: requestedBudget - planAllowance },
+              ...(request.maxTokens === undefined
                 ? {}
-                : { maxTokens: Math.max(512, input.maxTokens - planAllowance) }),
+                : { maxTokens: Math.max(512, request.maxTokens - planAllowance) }),
             };
       const pkg = await this.buildPackage(launchInput);
       const skillsResult = await resolveLaunchSkillsBlock(
@@ -545,22 +571,26 @@ export function createContextIntegration(
         launchInput,
         skillsBlock === "" ? base : `${skillsBlock}\n\n${base}`,
       );
-      if (!started.ok || input.recordTask === false) {
+      if (!started.ok || request.recordTask === false) {
         return started;
       }
       const existing =
-        input.taskId !== undefined
-          ? await loadTaskLedger(input.repositoryPath, input.taskId)
+        request.taskId !== undefined
+          ? await loadTaskLedger(request.repositoryPath, request.taskId)
           : null;
       const ledger =
         existing ??
         createTaskLedgerDocument({
-          task: input.task,
-          repositoryPath: input.repositoryPath,
+          task: request.task,
+          repositoryPath: request.repositoryPath,
           hashes: context.hashes(),
         });
       const output = sessions.getSessionOutput(started.value.id);
-      await recordSessionOnLedger(ledger, started.value, output?.stdout);
+      await recordSessionOnLedger(
+        { ...ledger, ...(request.changeId ? { changeId: request.changeId } : {}) },
+        started.value,
+        output?.stdout,
+      );
       return started;
     },
 
@@ -579,8 +609,17 @@ export function createContextIntegration(
       if (input.deliveryMode === "workPacket") {
         if (input.prompt !== undefined || resolve(input.repositoryPath) !== resolve(repo()))
           return fail(new Error("Invalid WorkPacket handoff override or repository."));
+        if (ledger.changeId && input.changeId && ledger.changeId !== input.changeId)
+          return fail(new Error("Cannot replace the handoff's linked goal session."));
+        if (ledger.changeId && !input.goalProof)
+          return fail(new Error("Goal-linked handoff requires a host proof observer."));
+        if (ledger.control?.requireGoal && input.requireGoal === false)
+          return fail(new Error("Cannot weaken the handoff's goal completion policy."));
         const rendered = await packetPrompt({
           ...input,
+          ...(ledger.changeId ? { changeId: ledger.changeId } : {}),
+          ...(ledger.control?.requireGoal ? { requireGoal: true } : {}),
+          ...(ledger.control ? { scopePaths: ledger.control.scopePaths } : {}),
           task: ledger.task,
           ...(ledger.control === undefined ? {} : { priorState: ledger.control.handoff }),
         });

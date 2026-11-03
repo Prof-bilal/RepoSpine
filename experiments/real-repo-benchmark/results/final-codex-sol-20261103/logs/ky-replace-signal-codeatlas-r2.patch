@@ -1,0 +1,47 @@
+diff --git c/source/utils/merge.ts w/source/utils/merge.ts
+index aa046c4..710a90d 100644
+--- c/source/utils/merge.ts
++++ w/source/utils/merge.ts
+@@ -203,6 +203,21 @@ const appendSearchParameters = (target: any, source: any): URLSearchParams => {
+ 	return result;
+ };
+ 
++const updateSignalCollection = (signals: AbortSignal[], value: unknown, isReplace: boolean): boolean => {
++	// Signals normally accumulate so instance and request signals can both abort the request.
++	// An explicit replacement or nullish value instead discards inherited signals.
++	if (isReplace || value === undefined || value === null) {
++		signals.length = 0;
++	}
++
++	if (value instanceof globalThis.AbortSignal) {
++		signals.push(value);
++		return true;
++	}
++
++	return false;
++};
++
+ // TODO: Make this strongly-typed (no `any`).
+ const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | undefined>): T => {
+ 	let returnValue: any = {};
+@@ -220,16 +235,14 @@ const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | un
+ 			returnValue = [...returnValue, ...source];
+ 		} else if (isObject(source)) {
+ 			for (let [key, value] of Object.entries(source)) {
+-				// Special handling for AbortSignal instances
+-				if (key === 'signal' && value instanceof globalThis.AbortSignal) {
+-					signals.push(value);
+-					continue;
+-				}
+-
+ 				const replaceState = getReplaceState(value);
+ 				const {isReplace} = replaceState;
+ 				value = replaceState.value;
+ 
++				if (key === 'signal' && updateSignalCollection(signals, value, isReplace)) {
++					continue;
++				}
++
+ 				// Special handling for context - shallow merge only
+ 				if (key === 'context') {
+ 					if (value !== undefined && value !== null && (!isObject(value) || Array.isArray(value))) {

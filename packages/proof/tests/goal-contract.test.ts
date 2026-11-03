@@ -1,7 +1,7 @@
 import type { GoalContract, GoalContractDraft, RepositoryRevision } from "@prof-bilal/atlas-core";
 import { ProofStore } from "@prof-bilal/atlas-storage";
 import { afterEach, describe, expect, it } from "vitest";
-import { createProofEngine } from "../src/index";
+import { createProofEngine, planGoalVerification } from "../src/index";
 
 const stores: ProofStore[] = [];
 afterEach(() => {
@@ -78,6 +78,61 @@ function criterion() {
 }
 
 describe("goal contract session integration", () => {
+  it("plans safety checks before confirmation and recomputes unresolved criterion coverage per cost", async () => {
+    const engine = harness();
+    const report = await engine.begin({ goal: contract().goal, goalContract: contract() });
+    if (!report.goal) throw new Error("Missing goal evaluation");
+    const check = (nodeId: string, cost: "low" | "medium", coversCriteria: string[] = []) => ({
+      nodeId,
+      action: { kind: "text-absent" as const, paths: ["src"], target: nodeId },
+      priority: "HIGH" as const,
+      cost,
+      coversCriteria,
+      settles: [nodeId],
+    });
+    const input = {
+      ...report,
+      session: {
+        ...report.session,
+        goalContract: {
+          ...contract(),
+          preserveContracts: [
+            {
+              id: "preserve",
+              artifact: "src/a.ts",
+              contractId: "api",
+              name: "API",
+              baselineHash: "hash",
+              severity: "HIGH" as const,
+              provenance: "user" as const,
+              obligationIds: ["safety"],
+            },
+          ],
+        },
+      },
+      nextActions: [
+        check("expensive", "medium", ["criterion-1"]),
+        check("cheap", "low", ["criterion-1"]),
+        check("safety", "medium"),
+      ],
+    };
+    const plan = planGoalVerification(input);
+    expect(plan.map((item) => item.nodeId)).toEqual(["safety", "cheap", "expensive"]);
+    expect(plan[0]?.reason).toContain("preserve/forbidden");
+    expect(plan[1]?.reason).toContain("1 unresolved criteria");
+    expect(
+      planGoalVerification({ ...input, nextActions: [...input.nextActions].reverse() }),
+    ).toEqual(plan);
+    const settled = {
+      ...input,
+      goal: {
+        ...report.goal,
+        criteria: report.goal.criteria.map((item) => ({ ...item, status: "supported" as const })),
+      },
+    };
+    expect(planGoalVerification(settled).map((item) => item.nodeId)).toEqual(["safety"]);
+    expect(input.nextActions.map((item) => item.nodeId)).toEqual(["expensive", "cheap", "safety"]);
+  });
   it("persists an adopted contract on the existing change session", async () => {
     const engine = harness();
     const adopted = contract();

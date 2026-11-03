@@ -18,6 +18,7 @@ the job, extend it instead.
 | `packages/*` (feature) | One package per capability: scanner, hashing, parser, storage, graph, context, cache, providers, summary, search, agents, usage, metrics, verifier, proof, toolkit | Implementing a capability behind a `core` port. |
 | `docs/` | Documentation (see [`docs/README.md`](./README.md)) | Any behavior/architecture change. |
 | `scripts/` | Build and release helpers (`copy-prebuilt-skills.mjs`, `release-smoke.mjs`) | Build/release plumbing only. Not runtime code. |
+| `experiments/` | Opt-in, standalone experiments (`real-repo-benchmark/`) that consume the public SDK/CLI | Evaluation and research only; not a package, CLI surface, or CI gate. See ADR-030. |
 | `tests/fixtures/` | Shared test fixture repositories | Fixtures used by more than one package. |
 | `.github/workflows/` | CI (typecheck, lint, format, tests) | CI changes. |
 

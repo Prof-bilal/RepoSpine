@@ -1,6 +1,7 @@
 import type { ContextMode } from "../ports/context.port";
 import type { ContextPlan } from "../ports/planner.port";
 import type { LineRange } from "./entities";
+import type { GoalSatisfactionReport } from "./goal";
 
 export type EvidenceRole =
   | "target"
@@ -24,6 +25,7 @@ export type TaskState =
   | "handed-off";
 export interface ContextRequest {
   readonly contextMode?: ContextMode;
+  readonly requireGoal?: boolean;
   readonly changeId?: string;
   readonly priorState?: HandoffState;
   readonly task: string;
@@ -50,6 +52,12 @@ export interface EvidenceRef {
   readonly deferred: boolean;
 }
 export interface WorkPacket {
+  readonly requireGoal?: boolean;
+  /** Host-observed goal snapshot; consumers must recheck before completion. */
+  readonly goalContext?: {
+    readonly revision: string;
+    readonly evaluation: GoalSatisfactionReport;
+  };
   readonly changeId?: string;
   readonly priorState?: HandoffState;
   readonly schemaVersion: 1;
@@ -119,6 +127,8 @@ export interface TaskEvent {
   readonly detail: string;
 }
 export interface TaskControlRecord {
+  /** Once enabled for a task, resumes cannot weaken goal completion admission. */
+  readonly requireGoal?: boolean;
   readonly scopePaths: readonly string[];
   readonly events: readonly TaskEvent[];
   readonly handoff: HandoffState;

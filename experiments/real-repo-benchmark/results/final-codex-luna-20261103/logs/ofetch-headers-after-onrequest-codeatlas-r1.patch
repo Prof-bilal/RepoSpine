@@ -1,0 +1,12 @@
+diff --git c/src/fetch.ts w/src/fetch.ts
+index 42487a6..029e324 100644
+--- c/src/fetch.ts
++++ w/src/fetch.ts
+@@ -114,6 +114,7 @@ export function createFetch(globalOptions: CreateFetchOptions = {}): $Fetch {
+ 
+     if (context.options.onRequest) {
+       await callHooks(context, context.options.onRequest);
++      context.options.headers = new Headers(context.options.headers);
+     }
+ 
+     if (typeof context.request === "string") {

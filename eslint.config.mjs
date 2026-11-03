@@ -116,6 +116,9 @@ export default tseslint.config(
       "go-tui-app/**",
       "tests/fixtures/**",
       "scripts/**",
+      "experiments/**/.cache/**",
+      "experiments/**/.work/**",
+      "experiments/**/results/**",
       // Standalone demos with their own lockfile/toolchain (not in the pnpm
       // workspace), so workspace-external imports like `remotion` don't resolve.
       "examples/**",

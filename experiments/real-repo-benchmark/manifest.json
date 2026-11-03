@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "benchmark": "codeatlas-real-repo-agent-benchmark",
+  "description": "Pilot comparing a bare OpenCode agent with the same agent receiving a CodeAtlas WorkPacket on real TypeScript/JavaScript repositories.",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "repetitions": 2,
+  "maxTokens": 16000,
+  "timeoutMs": 900000,
+  "setupTimeoutMs": 900000,
+  "testTimeoutMs": 600000,
+  "repos": {
+    "ky": {
+      "url": "https://github.com/sindresorhus/ky.git",
+      "license": "MIT",
+      "language": "TypeScript",
+      "setup": [
+        {
+          "command": "npm",
+          "args": ["install", "--no-audit", "--no-fund"]
+        }
+      ],
+      "regression": [
+        {
+          "command": "npx",
+          "args": ["ava", "test/!(browser).ts"]
+        }
+      ]
+    },
+    "zustand": {
+      "url": "https://github.com/pmndrs/zustand.git",
+      "license": "MIT",
+      "language": "TypeScript",
+      "setup": [
+        {
+          "command": "corepack",
+          "args": [
+            "pnpm",
+            "install",
+            "--ignore-workspace",
+            "--frozen-lockfile",
+            "--config.strict-dep-builds=false"
+          ]
+        }
+      ],
+      "regression": [
+        {
+          "command": "corepack",
+          "args": ["pnpm", "--config.verify-deps-before-run=false", "exec", "vitest", "run"]
+        }
+      ]
+    },
+    "ofetch": {
+      "url": "https://github.com/unjs/ofetch.git",
+      "license": "MIT",
+      "language": "TypeScript",
+      "setup": [
+        {
+          "command": "corepack",
+          "args": ["pnpm", "install", "--ignore-workspace", "--frozen-lockfile"]
+        }
+      ],
+      "regression": [
+        {
+          "command": "corepack",
+          "args": ["pnpm", "exec", "vitest", "run"]
+        }
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "id": "ky-progress-empty-bodies",
+      "repo": "ky",
+      "family": "repair",
+      "baseCommit": "0bda554d448c1b57c17a5c18114432c02465d467",
+      "brief": "You are working in the `ky` repository at a pinned revision. Fix the following bug. Work only in `source/`; do not modify tests. Hidden tests will verify the behavior.\n\nBug: `onDownloadProgress` and `onUploadProgress` are documented to report completion, but for empty request or response bodies the final `{ percent: 1 }` event is skipped. For example, a `200` response with `Content-Length: 0` never emits the terminal event. Make progress callbacks emit a terminal event for empty bodies, using an empty `Uint8Array` as the final chunk, while preserving the existing progress behavior for non-empty bodies and retries.\n\nRun the repository tests you need. Preserve the public API and behavior outside this fix.",
+      "scopePaths": ["source"],
+      "hiddenTestPatch": "patches/ky-881-tests.patch",
+      "goldPatch": "patches/ky-881-gold.patch",
+      "verify": [
+        {
+          "command": "npx",
+          "args": ["ava", "test/stream.ts"]
+        }
+      ],
+      "regression": [
+        {
+          "command": "npx",
+          "args": ["ava", "test/stream.ts", "test/retry.ts", "test/request-body-serialization.ts"]
+        }
+      ],
+      "goldEvidence": {
+        "paths": ["source/types/options.ts", "source/utils/body.ts"],
+        "symbols": ["streamResponse", "streamRequest"]
+      }
+    },
+    {
+      "id": "ky-replace-signal",
+      "repo": "ky",
+      "family": "repair",
+      "baseCommit": "294fe63be57d73bda18194b7e23ab7225c054643",
+      "brief": "You are working in the `ky` repository at a pinned revision. Fix the following bug. Work only in `source/`; do not modify tests. Hidden tests will verify the behavior.\n\nBug: `ky.extend()` does not correctly replace or clear an inherited `signal`. Using `signal: replaceOption(newSignal)` should make the extended instance use only the replacement signal, but aborting the parent instance's signal still aborts the extended instance. Passing `signal: undefined` or `signal: null` to `extend()` should likewise remove the parent signal instead of combining it. Make replacement and clearing work while preserving normal option merging and existing signal behavior for all other cases.\n\nRun the repository tests you need. Preserve the public API and behavior outside this fix.",
+      "scopePaths": ["source"],
+      "hiddenTestPatch": "patches/ky-880-tests.patch",
+      "goldPatch": "patches/ky-880-gold.patch",
+      "verify": [
+        {
+          "command": "npx",
+          "args": ["ava", "test/main.ts"]
+        }
+      ],
+      "regression": [
+        {
+          "command": "npx",
+          "args": ["ava", "test/main.ts", "test/merge.ts", "test/retry.ts", "test/resilience.ts"]
+        }
+      ],
+      "goldEvidence": {
+        "paths": ["source/types/ky.ts", "source/utils/merge.ts"],
+        "symbols": ["deepMerge", "replaceOption"]
+      }
+    },
+    {
+      "id": "ky-options-hooks-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "baseCommit": "3541888878c4d303a8bc2ad61815f4e048f55a5d",
+      "brief": "You are answering a repository-comprehension question about the `ky` repository at a pinned revision. Do not modify any files.\n\nExplain how a ky instance is created and extended, and how options and hooks are merged. Cover the role of `init` hooks, the difference between replacing and appending hook lists, how nested plain objects and headers are merged, and where unknown options are rejected. Trace the control flow from the public factory to the `Ky` constructor.\n\nAnswer from the repository source only. End your response with an `Evidence` section that lists the exact repository-relative file paths (in backticks) and the exact symbol/function/class names (in backticks) that support your explanation.",
+      "scopePaths": ["source"],
+      "goldEvidence": {
+        "paths": ["source/core/Ky.ts", "source/utils/merge.ts", "source/utils/options.ts"],
+        "symbols": ["Ky", "validateAndMerge", "mergeHooks", "deepMerge", "findUnknownOptions"]
+      }
+    },
+    {
+      "id": "ky-timeout-retry-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "baseCommit": "3541888878c4d303a8bc2ad61815f4e048f55a5d",
+      "brief": "You are answering a repository-comprehension question about the `ky` repository at a pinned revision. Do not modify any files.\n\nTrace how `ky` implements per-attempt timeouts, `totalTimeout`, user aborts, and retries. Explain where the managed abort signal is created, how the total-timeout deadline is enforced around hooks and body reads, which errors and status codes are retryable, how retry delay and backoff are calculated, and how `Retry-After` is honored. Identify the interaction points between these mechanisms.\n\nAnswer from the repository source only. End your response with an `Evidence` section that lists the exact repository-relative file paths (in backticks) and the exact symbol/function/class names (in backticks) that support your explanation.",
+      "scopePaths": ["source"],
+      "goldEvidence": {
+        "paths": [
+          "source/core/Ky.ts",
+          "source/utils/timeout.ts",
+          "source/core/retry-timing.ts",
+          "source/utils/normalize.ts"
+        ],
+        "symbols": [
+          "createManagedSignal",
+          "raceWithTotalTimeout",
+          "retryFromError",
+          "calculateRetryTimingDelay",
+          "normalizeRetryOptions"
+        ]
+      }
+    },
+    {
+      "id": "zustand-persist-hydration-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "baseCommit": "382d29c485e67018c06e75ec7235130d0968522c",
+      "brief": "You are answering a repository-comprehension question about the `zustand` repository at a pinned revision. Do not modify any files.\n\nTrace how the `persist` middleware hydrates state and how it handles concurrent hydration and clearing. Cover `skipHydration`, `onRehydrateStorage`, version migration, the async/sync storage wrapper, and the guard that prevents an older hydration from overwriting newer state or a cleared store. Explain what `clearStorage()` and `rehydrate()` do and how their races are resolved.\n\nAnswer from the repository source only. End your response with an `Evidence` section that lists the exact repository-relative file paths (in backticks) and the exact symbol/function/class names (in backticks) that support your explanation.",
+      "scopePaths": ["src", "tests"],
+      "goldEvidence": {
+        "paths": [
+          "src/middleware/persist.ts",
+          "tests/persistAsync.test.tsx",
+          "tests/persistSync.test.tsx"
+        ],
+        "symbols": [
+          "persistImpl",
+          "hydrate",
+          "hydrationVersion",
+          "clearStorage",
+          "toThenable",
+          "onRehydrateStorage"
+        ]
+      }
+    },
+    {
+      "id": "zustand-devtools-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "baseCommit": "382d29c485e67018c06e75ec7235130d0968522c",
+      "brief": "You are answering a repository-comprehension question about the `zustand` repository at a pinned revision. Do not modify any files.\n\nTrace how the `devtools` middleware connects a store to Redux DevTools and how messages flow in both directions. Cover tracked connections and store registration, initialization, action and state messages, subscription setup and teardown, serialization/reviver handling, and dispatching actions received from the extension. Explain how external action arguments and `dispatchFromDevtools` are preserved.\n\nAnswer from the repository source only. End your response with an `Evidence` section that lists the exact repository-relative file paths (in backticks) and the exact symbol/function/class names (in backticks) that support your explanation.",
+      "scopePaths": ["src", "tests"],
+      "goldEvidence": {
+        "paths": ["src/middleware/devtools.ts", "tests/devtools.test.tsx"],
+        "symbols": [
+          "devtoolsImpl",
+          "trackedConnections",
+          "extractConnectionInformation",
+          "parseJsonThen",
+          "dispatchFromDevtools",
+          "serialize"
+        ]
+      }
+    },
+    {
+      "id": "ofetch-form-urlencoded-body",
+      "repo": "ofetch",
+      "family": "repair",
+      "baseCommit": "1c7c34d0317e4bac52fb8ca984ac09ddd12eda11",
+      "brief": "You are working in the `ofetch` repository at a pinned revision. Fix the following bug. Work only in `src/`; do not modify tests. Hidden tests will verify the behavior.\n\nBug: when a request body is a plain object and the caller sets `Content-Type: application/x-www-form-urlencoded`, `$fetch` serializes the body as JSON. It should instead serialize the object with `URLSearchParams` so the value sent over the wire and observed by hooks is a URL-encoded string. Preserve the existing JSON serialization path and all other content types.\n\nRun the repository tests you need. Preserve the public API and behavior outside this fix.",
+      "scopePaths": ["src"],
+      "hiddenTestPatch": "patches/ofetch-482-tests.patch",
+      "goldPatch": "patches/ofetch-482-gold.patch",
+      "verify": [
+        {
+          "command": "corepack",
+          "args": ["pnpm", "exec", "vitest", "run", "test/index.test.ts"]
+        }
+      ],
+      "regression": [
+        {
+          "command": "corepack",
+          "args": ["pnpm", "exec", "vitest", "run"]
+        }
+      ],
+      "goldEvidence": {
+        "paths": ["src/fetch.ts"],
+        "symbols": ["isJSONSerializable"]
+      }
+    },
+    {
+      "id": "ofetch-headers-after-onrequest",
+      "repo": "ofetch",
+      "family": "repair",
+      "baseCommit": "47fe80799e23406dd0fb1c504bb493b6a6d0a5af",
+      "brief": "You are working in the `ofetch` repository at a pinned revision. Fix the following bug. Work only in `src/`; do not modify tests. Hidden tests will verify the behavior.\n\nBug: an `onRequest` hook may replace `options.headers` with a plain object. Later request processing calls `headers.get` and throws `context.options.headers.get is not a function`. Normalize the headers after the `onRequest` hooks so plain-object headers work, while preserving the existing header merge and defaults behavior.\n\nRun the repository tests you need. Preserve the public API and behavior outside this fix.",
+      "scopePaths": ["src"],
+      "hiddenTestPatch": "patches/ofetch-524-tests.patch",
+      "goldPatch": "patches/ofetch-524-gold.patch",
+      "verify": [
+        {
+          "command": "corepack",
+          "args": ["pnpm", "exec", "vitest", "run", "test/index.test.ts"]
+        }
+      ],
+      "regression": [
+        {
+          "command": "corepack",
+          "args": ["pnpm", "exec", "vitest", "run"]
+        }
+      ],
+      "goldEvidence": {
+        "paths": ["src/fetch.ts"],
+        "symbols": ["resolveFetchOptions"]
+      }
+    },
+    {
+      "id": "ofetch-pipeline-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "baseCommit": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+      "brief": "You are answering a repository-comprehension question about the `ofetch` repository at a pinned revision. Do not modify any files.\n\nTrace the `$fetch` request pipeline from the public factory through `$fetchRaw`. Cover default/option/header merging, the order of `onRequest`, body serialization, timeout signal composition, response parsing, `onResponse`, and the error hooks. Explain how response type detection and request URL building participate in the pipeline.\n\nAnswer from the repository source only. End your response with an `Evidence` section that lists the exact repository-relative file paths (in backticks) and the exact symbol/function/class names (in backticks) that support your explanation.",
+      "scopePaths": ["src"],
+      "goldEvidence": {
+        "paths": ["src/fetch.ts", "src/utils.ts", "src/error.ts", "src/utils.url.ts"],
+        "symbols": [
+          "createFetch",
+          "$fetchRaw",
+          "resolveFetchOptions",
+          "callHooks",
+          "isJSONSerializable",
+          "detectResponseType",
+          "createFetchError"
+        ]
+      }
+    },
+    {
+      "id": "ofetch-retry-abort-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "baseCommit": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+      "brief": "You are answering a repository-comprehension question about the `ofetch` repository at a pinned revision. Do not modify any files.\n\nTrace `ofetch`'s retry and abort behavior. Explain which failures retry by default, how request methods affect the default retry count, how `retryStatusCodes` and `retryDelay` are applied, how a timeout signal interacts with a caller-provided signal, and where the final `FetchError` is created and populated. Identify the functions and status-code set involved.\n\nAnswer from the repository source only. End your response with an `Evidence` section that lists the exact repository-relative file paths (in backticks) and the exact symbol/function/class names (in backticks) that support your explanation.",
+      "scopePaths": ["src"],
+      "goldEvidence": {
+        "paths": ["src/fetch.ts", "src/error.ts", "src/utils.ts", "src/types.ts"],
+        "symbols": [
+          "onError",
+          "retryStatusCodes",
+          "isPayloadMethod",
+          "createFetchError",
+          "FetchError",
+          "retryDelay"
+        ]
+      }
+    },
+    {
+      "id": "zustand-devtools-persist-actions",
+      "repo": "zustand",
+      "family": "repair",
+      "baseCommit": "d7a5583cffd80af515f7dfb69583c95cbdc9e2ce",
+      "brief": "You are working in the `zustand` repository at a pinned revision. Fix the following bug. Work only in `src/`; do not modify tests. Hidden tests will verify the behavior.\n\nBug: when the `persist` middleware is combined with Redux DevTools, a state update made with an external action name is still reported to DevTools with the store's anonymous action type. Preserve the supplied external action arguments when the update is forwarded through the persisted store, without changing normal DevTools action handling.\n\nRun the repository tests you need. Preserve the public API and behavior outside this fix.",
+      "scopePaths": ["src"],
+      "hiddenTestPatch": "patches/zustand-3592-tests.patch",
+      "goldPatch": "patches/zustand-3592-gold.patch",
+      "verify": [
+        {
+          "command": "corepack",
+          "args": [
+            "pnpm",
+            "--config.verify-deps-before-run=false",
+            "exec",
+            "vitest",
+            "run",
+            "tests/devtools.test.tsx"
+          ]
+        }
+      ],
+      "regression": [
+        {
+          "command": "corepack",
+          "args": ["pnpm", "--config.verify-deps-before-run=false", "exec", "vitest", "run"]
+        }
+      ],
+      "goldEvidence": {
+        "paths": ["src/middleware/persist.ts"],
+        "symbols": ["persistImpl"]
+      }
+    },
+    {
+      "id": "zustand-clearstorage-hydration-race",
+      "repo": "zustand",
+      "family": "repair",
+      "baseCommit": "f44cecc72a8ec39fbd270fc29e2058806932bf2a",
+      "brief": "You are working in the `zustand` repository at a pinned revision. Fix the following bug. Work only in `src/`; do not modify tests. Hidden tests will verify the behavior.\n\nBug: with asynchronous storage, `clearStorage()` can race with a pending `rehydrate()`. The item is removed, but the older asynchronous read completes afterward and writes the cleared value back into state. Make `clearStorage()` invalidate any in-flight hydration so stale reads and stale migrations are discarded, and suppress their `onRehydrateStorage`/`onFinishHydration` callbacks. A `clearStorage()` after hydration has completed must not reset live state.\n\nRun the repository tests you need. Preserve the public API and behavior outside this fix.",
+      "scopePaths": ["src"],
+      "hiddenTestPatch": "patches/zustand-3555-tests.patch",
+      "goldPatch": "patches/zustand-3555-gold.patch",
+      "verify": [
+        {
+          "command": "corepack",
+          "args": [
+            "pnpm",
+            "--config.verify-deps-before-run=false",
+            "exec",
+            "vitest",
+            "run",
+            "tests/persistAsync.test.tsx"
+          ]
+        }
+      ],
+      "regression": [
+        {
+          "command": "corepack",
+          "args": ["pnpm", "--config.verify-deps-before-run=false", "exec", "vitest", "run"]
+        }
+      ],
+      "goldEvidence": {
+        "paths": ["src/middleware/persist.ts"],
+        "symbols": ["persistImpl", "hydrationVersion"]
+      }
+    }
+  ]
+}

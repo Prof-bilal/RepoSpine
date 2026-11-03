@@ -1,0 +1,22 @@
+diff --git c/pnpm-workspace.yaml w/pnpm-workspace.yaml
+index 3984565..1972257 100644
+--- c/pnpm-workspace.yaml
++++ w/pnpm-workspace.yaml
+@@ -1,3 +1,3 @@
+ allowBuilds:
+-  esbuild: false
+-  unrs-resolver: false
++  esbuild: set this to true or false
++  unrs-resolver: set this to true or false
+diff --git c/src/middleware/persist.ts w/src/middleware/persist.ts
+index e7c0682..abd9c04 100644
+--- c/src/middleware/persist.ts
++++ w/src/middleware/persist.ts
+@@ -346,6 +346,7 @@ const persistImpl: PersistImpl = (config, baseOptions) => (set, get, api) => {
+       }
+     },
+     clearStorage: () => {
++      ++hydrationVersion
+       storage?.removeItem(options.name)
+     },
+     getOptions: () => options,

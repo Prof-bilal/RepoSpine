@@ -1,0 +1,12 @@
+diff --git a/src/middleware/persist.ts b/src/middleware/persist.ts
+index e7c06820e3..abd9c042ef 100644
+--- a/src/middleware/persist.ts
++++ b/src/middleware/persist.ts
+@@ -346,6 +346,7 @@ const persistImpl: PersistImpl = (config, baseOptions) => (set, get, api) => {
+       }
+     },
+     clearStorage: () => {
++      ++hydrationVersion
+       storage?.removeItem(options.name)
+     },
+     getOptions: () => options,

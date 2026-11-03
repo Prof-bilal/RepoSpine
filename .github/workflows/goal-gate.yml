@@ -1,0 +1,47 @@
+
+name: Optional goal admission
+
+on:
+  workflow_call:
+    inputs:
+      specification:
+        description: Reviewed goal specification path within the checkout
+        required: true
+        type: string
+      approve-commands:
+        description: Allow the reviewed repository verification command configuration
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  goal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Check goal admission runner
+        run: node --test --test-isolation=none scripts/goal-ci.test.mjs
+      - name: Adopt and verify reviewed goal
+        env:
+          GOAL_SPEC: ${{ inputs.specification }}
+          APPROVE_COMMANDS: ${{ inputs.approve-commands }}
+        run: node scripts/goal-ci.mjs --spec "$GOAL_SPEC" --out "$RUNNER_TEMP/goal-receipt" --approve-commands "$APPROVE_COMMANDS"
+      - name: Upload goal receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: goal-receipt
+          path: ${{ runner.temp }}/goal-receipt/
+          if-no-files-found: warn

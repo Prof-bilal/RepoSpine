@@ -25,6 +25,9 @@ together) and [REPOSITORY_MAP.md](./REPOSITORY_MAP.md) (where everything lives).
   readiness plan. It is a plan, not a claim that every recommendation has landed.
 - [proof-system/README.md](./proof-system/README.md) — mutation-aware proof audit,
   experimental kernel, API, implementation phases and evaluation plan.
+- [../experiments/real-repo-benchmark/README.md](../experiments/real-repo-benchmark/README.md) —
+  opt-in, real-repository baseline-vs-WorkPacket pilot (not a product benchmark
+  subsystem; see ADR-030).
 - [rfcs/goal-satisfaction-engine.md](./rfcs/goal-satisfaction-engine.md) — `[EXPERIMENTAL]`
   implemented goal satisfaction layer over the proof kernel (test status ≠ proof
   status ≠ goal status), with a capability matrix, phases 0–12 and offline

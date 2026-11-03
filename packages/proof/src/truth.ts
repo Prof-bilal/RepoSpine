@@ -8,6 +8,7 @@ import type {
   RepositoryRevision,
 } from "@prof-bilal/atlas-core";
 import { rankCoupling } from "./coupling";
+import { planGoalVerification } from "./goal-plan";
 import { evaluateGoalSatisfaction } from "./goal-truth";
 
 export function inScope(path: string, scopes: readonly string[]): boolean {
@@ -359,5 +360,6 @@ export function evaluateProof(session: ChangeSession): ProofReport {
     guaranteeCeiling: ceiling,
     contractChanges,
   };
-  return { ...report, goal: evaluateGoalSatisfaction(session, report) };
+  const evaluated = { ...report, goal: evaluateGoalSatisfaction(session, report) };
+  return { ...evaluated, nextActions: planGoalVerification(evaluated) };
 }

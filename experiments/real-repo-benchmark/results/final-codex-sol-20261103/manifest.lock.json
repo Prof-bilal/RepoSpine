@@ -1,0 +1,102 @@
+{
+  "benchmark": "codeatlas-real-repo-agent-benchmark",
+  "model": "codex/gpt-5.6-sol",
+  "datasetHash": "9c11b2b736e49440b00c0a3b826aa0d3",
+  "cliVersion": "codex-cli 0.163.0",
+  "driver": "codex",
+  "conditions": [
+    "baseline",
+    "codeatlas"
+  ],
+  "handoffTrial": false,
+  "repetitions": 2,
+  "budget": 16000,
+  "timeoutMs": 900000,
+  "protocolHash": null,
+  "tasks": [
+    {
+      "id": "ky-progress-empty-bodies",
+      "repo": "ky",
+      "family": "repair",
+      "baseCommit": "0bda554d448c1b57c17a5c18114432c02465d467",
+      "hiddenTestPatch": "patches/ky-881-tests.patch",
+      "goldPatch": "patches/ky-881-gold.patch"
+    },
+    {
+      "id": "ky-replace-signal",
+      "repo": "ky",
+      "family": "repair",
+      "baseCommit": "294fe63be57d73bda18194b7e23ab7225c054643",
+      "hiddenTestPatch": "patches/ky-880-tests.patch",
+      "goldPatch": "patches/ky-880-gold.patch"
+    },
+    {
+      "id": "ky-options-hooks-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "baseCommit": "3541888878c4d303a8bc2ad61815f4e048f55a5d"
+    },
+    {
+      "id": "ky-timeout-retry-comprehension",
+      "repo": "ky",
+      "family": "comprehension",
+      "baseCommit": "3541888878c4d303a8bc2ad61815f4e048f55a5d"
+    },
+    {
+      "id": "zustand-persist-hydration-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "baseCommit": "382d29c485e67018c06e75ec7235130d0968522c"
+    },
+    {
+      "id": "zustand-devtools-comprehension",
+      "repo": "zustand",
+      "family": "comprehension",
+      "baseCommit": "382d29c485e67018c06e75ec7235130d0968522c"
+    },
+    {
+      "id": "ofetch-form-urlencoded-body",
+      "repo": "ofetch",
+      "family": "repair",
+      "baseCommit": "1c7c34d0317e4bac52fb8ca984ac09ddd12eda11",
+      "hiddenTestPatch": "patches/ofetch-482-tests.patch",
+      "goldPatch": "patches/ofetch-482-gold.patch"
+    },
+    {
+      "id": "ofetch-headers-after-onrequest",
+      "repo": "ofetch",
+      "family": "repair",
+      "baseCommit": "47fe80799e23406dd0fb1c504bb493b6a6d0a5af",
+      "hiddenTestPatch": "patches/ofetch-524-tests.patch",
+      "goldPatch": "patches/ofetch-524-gold.patch"
+    },
+    {
+      "id": "ofetch-pipeline-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "baseCommit": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563"
+    },
+    {
+      "id": "ofetch-retry-abort-comprehension",
+      "repo": "ofetch",
+      "family": "comprehension",
+      "baseCommit": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563"
+    },
+    {
+      "id": "zustand-devtools-persist-actions",
+      "repo": "zustand",
+      "family": "repair",
+      "baseCommit": "d7a5583cffd80af515f7dfb69583c95cbdc9e2ce",
+      "hiddenTestPatch": "patches/zustand-3592-tests.patch",
+      "goldPatch": "patches/zustand-3592-gold.patch"
+    },
+    {
+      "id": "zustand-clearstorage-hydration-race",
+      "repo": "zustand",
+      "family": "repair",
+      "baseCommit": "f44cecc72a8ec39fbd270fc29e2058806932bf2a",
+      "hiddenTestPatch": "patches/zustand-3555-tests.patch",
+      "goldPatch": "patches/zustand-3555-gold.patch"
+    }
+  ]
+}

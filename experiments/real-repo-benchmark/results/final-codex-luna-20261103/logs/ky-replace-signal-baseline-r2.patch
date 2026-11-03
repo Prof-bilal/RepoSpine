@@ -1,0 +1,39 @@
+diff --git c/source/utils/merge.ts w/source/utils/merge.ts
+index aa046c4..9f8807b 100644
+--- c/source/utils/merge.ts
++++ w/source/utils/merge.ts
+@@ -220,16 +220,28 @@ const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | un
+ 			returnValue = [...returnValue, ...source];
+ 		} else if (isObject(source)) {
+ 			for (let [key, value] of Object.entries(source)) {
+-				// Special handling for AbortSignal instances
+-				if (key === 'signal' && value instanceof globalThis.AbortSignal) {
+-					signals.push(value);
+-					continue;
+-				}
+-
+ 				const replaceState = getReplaceState(value);
+ 				const {isReplace} = replaceState;
+ 				value = replaceState.value;
+ 
++				// Special handling for AbortSignal instances. A replacement or an explicit
++				// null/undefined clears signals collected from earlier sources first.
++				if (key === 'signal') {
++					if (value instanceof globalThis.AbortSignal) {
++						if (isReplace) {
++							signals.length = 0;
++						}
++
++						signals.push(value);
++						continue;
++					}
++
++					if (value === undefined || value === null) {
++						signals.length = 0;
++						continue;
++					}
++				}
++
+ 				// Special handling for context - shallow merge only
+ 				if (key === 'context') {
+ 					if (value !== undefined && value !== null && (!isObject(value) || Array.isArray(value))) {

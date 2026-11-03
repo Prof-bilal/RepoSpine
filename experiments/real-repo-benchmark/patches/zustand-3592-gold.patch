@@ -1,0 +1,15 @@
+diff --git a/src/middleware/persist.ts b/src/middleware/persist.ts
+index abd9c042ef..56e4684b64 100644
+--- a/src/middleware/persist.ts
++++ b/src/middleware/persist.ts
+@@ -228,8 +228,8 @@ const persistImpl: PersistImpl = (config, baseOptions) => (set, get, api) => {
+ 
+   const savedSetState = api.setState
+ 
+-  api.setState = (state, replace) => {
+-    savedSetState(state, replace as any)
++  api.setState = (...args) => {
++    savedSetState(...(args as Parameters<typeof savedSetState>))
+     return setItem()
+   }
+ 

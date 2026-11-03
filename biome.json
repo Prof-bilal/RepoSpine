@@ -7,7 +7,15 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "ignore": ["dist", "node_modules", "coverage", "tests/fixtures"]
+    "ignore": [
+      "dist",
+      "node_modules",
+      "coverage",
+      "tests/fixtures",
+      "experiments/**/.cache/**",
+      "experiments/**/.work/**",
+      "experiments/**/results/**"
+    ]
   },
   "formatter": {
     "enabled": true,

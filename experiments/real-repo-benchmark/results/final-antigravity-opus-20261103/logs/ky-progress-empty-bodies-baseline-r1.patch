@@ -1,0 +1,72 @@
+diff --git c/source/core/Ky.ts w/source/core/Ky.ts
+index e48c1a2..fac28e5 100644
+--- c/source/core/Ky.ts
++++ w/source/core/Ky.ts
+@@ -1201,7 +1201,7 @@ export class Ky {
+ 	}
+ 
+ 	#wrapRequestWithUploadProgress(request: Request, originalBody?: BodyInit): Request {
+-		if (!this.#options.onUploadProgress || !request.body || !supportsRequestStreams) {
++		if (!this.#options.onUploadProgress || !supportsRequestStreams) {
+ 			return request;
+ 		}
+ 
+diff --git c/source/utils/body.ts w/source/utils/body.ts
+index c3ba19c..62e4150 100644
+--- c/source/utils/body.ts
++++ w/source/utils/body.ts
+@@ -68,19 +68,17 @@ const withProgress = (stream: ReadableStream<Uint8Array>, totalBytes: number, on
+ 			previousChunk = currentChunk;
+ 		},
+ 		flush() {
++			const lastChunk = previousChunk ?? new Uint8Array();
+ 			if (previousChunk) {
+ 				transferredBytes += previousChunk.byteLength;
+-				onProgress?.({percent: 1, totalBytes: Math.max(totalBytes, transferredBytes), transferredBytes}, previousChunk);
+ 			}
++
++			onProgress?.({percent: 1, totalBytes: Math.max(totalBytes, transferredBytes), transferredBytes}, lastChunk);
+ 		},
+ 	}));
+ };
+ 
+ export const streamResponse = (response: Response, onDownloadProgress: Options['onDownloadProgress']) => {
+-	if (!response.body) {
+-		return response;
+-	}
+-
+ 	const responseInit = {
+ 		status: response.status,
+ 		statusText: response.statusText,
+@@ -88,25 +86,25 @@ export const streamResponse = (response: Response, onDownloadProgress: Options['
+ 	};
+ 
+ 	if (response.status === 204) {
++		onDownloadProgress?.({percent: 1, totalBytes: 0, transferredBytes: 0}, new Uint8Array());
+ 		return new Response(null, responseInit);
+ 	}
+ 
+ 	const totalBytes = Math.max(0, Number(response.headers.get('content-length')) || 0);
+-	return new Response(withProgress(response.body, totalBytes, onDownloadProgress), responseInit);
++	const body = response.body ?? new ReadableStream({start(controller) { controller.close(); }});
++	return new Response(withProgress(body, totalBytes, onDownloadProgress), responseInit);
+ };
+ 
+ // eslint-disable-next-line @typescript-eslint/no-restricted-types
+ export const streamRequest = (request: Request, onUploadProgress: Options['onUploadProgress'], originalBody?: BodyInit | null) => {
+-	if (!request.body) {
+-		return request;
+-	}
+-
+ 	// Use original body for size calculation since request.body is already a stream
+ 	const totalBytes = getBodySize(originalBody ?? request.body);
+ 
++	const body = request.body ?? new ReadableStream({start(controller) { controller.close(); }});
++
+ 	return new Request(request, {
+ 		// @ts-expect-error - Types are outdated.
+ 		duplex: 'half',
+-		body: withProgress(request.body, totalBytes, onUploadProgress),
++		body: withProgress(body, totalBytes, onUploadProgress),
+ 	});
+ };

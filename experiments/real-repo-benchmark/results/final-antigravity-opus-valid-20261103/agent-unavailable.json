@@ -1,0 +1,8 @@
+{
+  "runId": "ky-progress-empty-bodies::codeatlas::r1",
+  "stoppedAt": "2026-11-03T09:39:05.110Z",
+  "model": "antigravity/claude-opus-4-6-thinking",
+  "message": "provider.quota_exhausted (no status): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 161h16m7s.",
+  "retryAfterMs": null,
+  "retryAfter": null
+}

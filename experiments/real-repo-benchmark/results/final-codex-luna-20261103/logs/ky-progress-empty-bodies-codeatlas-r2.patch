@@ -1,0 +1,50 @@
+diff --git c/source/core/Ky.ts w/source/core/Ky.ts
+index e48c1a2..fac28e5 100644
+--- c/source/core/Ky.ts
++++ w/source/core/Ky.ts
+@@ -1201,7 +1201,7 @@ export class Ky {
+ 	}
+ 
+ 	#wrapRequestWithUploadProgress(request: Request, originalBody?: BodyInit): Request {
+-		if (!this.#options.onUploadProgress || !request.body || !supportsRequestStreams) {
++		if (!this.#options.onUploadProgress || !supportsRequestStreams) {
+ 			return request;
+ 		}
+ 
+diff --git c/source/utils/body.ts w/source/utils/body.ts
+index c3ba19c..4bb71d8 100644
+--- c/source/utils/body.ts
++++ w/source/utils/body.ts
+@@ -71,6 +71,8 @@ const withProgress = (stream: ReadableStream<Uint8Array>, totalBytes: number, on
+ 			if (previousChunk) {
+ 				transferredBytes += previousChunk.byteLength;
+ 				onProgress?.({percent: 1, totalBytes: Math.max(totalBytes, transferredBytes), transferredBytes}, previousChunk);
++			} else {
++				onProgress?.({percent: 1, totalBytes: 0, transferredBytes: 0}, new Uint8Array());
+ 			}
+ 		},
+ 	}));
+@@ -78,6 +80,7 @@ const withProgress = (stream: ReadableStream<Uint8Array>, totalBytes: number, on
+ 
+ export const streamResponse = (response: Response, onDownloadProgress: Options['onDownloadProgress']) => {
+ 	if (!response.body) {
++		onDownloadProgress?.({percent: 1, totalBytes: 0, transferredBytes: 0}, new Uint8Array());
+ 		return response;
+ 	}
+ 
+@@ -88,6 +91,7 @@ export const streamResponse = (response: Response, onDownloadProgress: Options['
+ 	};
+ 
+ 	if (response.status === 204) {
++		onDownloadProgress?.({percent: 1, totalBytes: 0, transferredBytes: 0}, new Uint8Array());
+ 		return new Response(null, responseInit);
+ 	}
+ 
+@@ -98,6 +102,7 @@ export const streamResponse = (response: Response, onDownloadProgress: Options['
+ // eslint-disable-next-line @typescript-eslint/no-restricted-types
+ export const streamRequest = (request: Request, onUploadProgress: Options['onUploadProgress'], originalBody?: BodyInit | null) => {
+ 	if (!request.body) {
++		onUploadProgress?.({percent: 1, totalBytes: 0, transferredBytes: 0}, new Uint8Array());
+ 		return request;
+ 	}
+ 

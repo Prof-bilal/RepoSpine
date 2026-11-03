@@ -13,6 +13,7 @@ import type {
   VerifyConfig,
   WorkPacket,
 } from "@prof-bilal/atlas-core";
+import { type GoalActionCheck, checkGoalAction } from "@prof-bilal/atlas-proof";
 import type { ContextSDK } from "../context/sdk";
 import { appendControlEvent, emptyControl } from "./control-state";
 import type { CriticReview } from "./critic";
@@ -38,6 +39,11 @@ export interface ControlPlaneOptions {
   readonly proof?: ProofPort;
 }
 export interface ControlRunInput extends ContextRequest {
+  /** Optional proposed edit scopes checked immediately before controlled launch. */
+  readonly proposedPaths?: readonly string[];
+  readonly expectedRevision?: string;
+  /** Require adopted goal satisfaction in addition to the proof completion gate. */
+  readonly requireGoal?: boolean;
   readonly changeId?: string;
   readonly provider: string;
   readonly taskId?: string;
@@ -48,6 +54,7 @@ export interface ControlRunInput extends ContextRequest {
   readonly verifyConfig?: VerifyConfig;
 }
 export interface ControlRunResult {
+  readonly actionCheck?: GoalActionCheck;
   readonly qualityReview?: CriticReview;
   readonly qualityReviewStatus?: "completed" | "skipped";
   readonly changeId?: string;
@@ -125,7 +132,7 @@ export function createControlPlane(options: ControlPlaneOptions): ControlPlane {
       }
     },
     buildPacket(request: ContextRequest): Promise<WorkPacket> {
-      return buildWorkPacket(context, request);
+      return buildWorkPacket(context, request, options.proof);
     },
     async run(input: ControlRunInput): Promise<ControlRunResult> {
       if (activeRepositories.has(resolve(root)))
@@ -141,6 +148,12 @@ export function createControlPlane(options: ControlPlaneOptions): ControlPlane {
         )
           throw new Error("Cannot replace a task's linked change session.");
         let changeId = input.changeId ?? previousLedger?.changeId;
+        if (previousLedger?.control?.requireGoal && input.requireGoal === false)
+          throw new Error("Cannot weaken the task's goal completion policy.");
+        const requireGoal =
+          input.requireGoal === true || previousLedger?.control?.requireGoal === true;
+        if (requireGoal && !options.proof)
+          throw new Error("Goal completion gating requires a proof engine.");
         if (changeId && !options.proof) throw new Error("Linked change requires a proof engine.");
         if (options.proof) {
           if (changeId) await options.proof.check(changeId);
@@ -151,12 +164,13 @@ export function createControlPlane(options: ControlPlaneOptions): ControlPlane {
         }
         const request = {
           ...input,
+          ...(requireGoal ? { requireGoal: true } : {}),
           ...(changeId ? { changeId } : {}),
           ...(previousLedger?.control === undefined
             ? {}
             : { priorState: previousLedger.control.handoff }),
         };
-        const packet = await buildWorkPacket(context, request);
+        const packet = await buildWorkPacket(context, request, options.proof);
         let policy = evaluatePacketPolicy(packet, input);
         const active = sessions
           .getActiveSessions()
@@ -204,7 +218,10 @@ export function createControlPlane(options: ControlPlaneOptions): ControlPlane {
         ledger = {
           ...ledger,
           schemaVersion: 2,
-          control: ledger.control ?? emptyControl(packet.scopePaths),
+          control: {
+            ...(ledger.control ?? emptyControl(packet.scopePaths)),
+            ...(requireGoal ? { requireGoal: true } : {}),
+          },
           ...(changeId ? { changeId } : {}),
         };
         const emit = async (event: Omit<TaskEvent, "sequence" | "packetId">): Promise<void> => {
@@ -246,7 +263,42 @@ export function createControlPlane(options: ControlPlaneOptions): ControlPlane {
           state: "exploring",
           detail: `Compiled packet ${packet.id}`,
         });
+        let actionCheck: GoalActionCheck | undefined;
+        if (
+          input.proposedPaths !== undefined &&
+          (policy.status === "allowed" || policy.status === "allowed-with-warning")
+        ) {
+          if (!options.proof || !changeId)
+            throw new Error("Proposed edit checks require a linked proof session.");
+          if (
+            !Array.isArray(input.proposedPaths) ||
+            input.proposedPaths.length > 64 ||
+            input.proposedPaths.some(
+              (path) =>
+                typeof path !== "string" || path.length > 1000 || !denyFilter(path, "").accepted,
+            )
+          )
+            throw new Error("Invalid proposed edit paths.");
+          actionCheck = checkGoalAction(
+            await options.proof.check(changeId),
+            input.proposedPaths.map((path) => packetPath(root, path)),
+            input.expectedRevision ?? packet.goalContext?.revision,
+          );
+          if (actionCheck.status !== "allowed") {
+            policy =
+              actionCheck.status === "requires-review" && input.approved === true
+                ? { status: "allowed-with-warning", reasons: actionCheck.reasons }
+                : {
+                    status:
+                      actionCheck.status === "requires-review"
+                        ? "requires-approval"
+                        : actionCheck.status,
+                    reasons: actionCheck.reasons,
+                  };
+          }
+        }
         const result = (extra: Partial<ControlRunResult> = {}): ControlRunResult => ({
+          ...(actionCheck ? { actionCheck } : {}),
           ...(changeId ? { changeId } : {}),
           taskId: ledger?.id ?? "",
           packet,
@@ -272,6 +324,7 @@ export function createControlPlane(options: ControlPlaneOptions): ControlPlane {
         try {
           started = await integration.launch({
             ...request,
+            ...(options.proof ? { goalProof: options.proof } : {}),
             repositoryPath: root,
             deliveryMode: "workPacket",
             recordTask: false,
@@ -496,12 +549,18 @@ export function createControlPlane(options: ControlPlaneOptions): ControlPlane {
             state: "blocked",
             detail: failureDetail,
           });
-          const followUp = await buildWorkPacket(context, {
-            ...input,
-            task: input.task,
-            ...(ledger.control === undefined ? {} : { priorState: ledger.control.handoff }),
-            scopePaths: packet.scopePaths,
-          });
+          const followUp = await buildWorkPacket(
+            context,
+            {
+              ...input,
+              ...(requireGoal ? { requireGoal: true } : {}),
+              ...(changeId ? { changeId } : {}),
+              task: input.task,
+              ...(ledger.control === undefined ? {} : { priorState: ledger.control.handoff }),
+              scopePaths: packet.scopePaths,
+            },
+            options.proof,
+          );
           return result({ observation, verification, followUp });
         }
         await emit({
@@ -529,11 +588,14 @@ export function createControlPlane(options: ControlPlaneOptions): ControlPlane {
         };
         if (options.proof && changeId) {
           const receipt = await options.proof.prove(changeId);
-          if (receipt.completion !== "proven") {
+          if (
+            receipt.completion !== "proven" ||
+            (requireGoal && receipt.goalStatus !== "SATISFIED")
+          ) {
             await emit({
               kind: "verification-failed",
               state: "blocked",
-              detail: `Proof gate ${receipt.completion}; change ${changeId} still has unresolved correctness work.`,
+              detail: `Proof gate ${receipt.completion}${requireGoal ? `; goal gate ${receipt.goalStatus}` : ""}; change ${changeId} still has unresolved correctness work.`,
             });
             return result({ observation, verification, proofReceipt: receipt });
           }
