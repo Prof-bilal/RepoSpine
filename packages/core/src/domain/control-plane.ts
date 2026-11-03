@@ -1,3 +1,4 @@
+import type { ContextMode } from "../ports/context.port";
 import type { ContextPlan } from "../ports/planner.port";
 import type { LineRange } from "./entities";
 
@@ -22,6 +23,7 @@ export type TaskState =
   | "complete"
   | "handed-off";
 export interface ContextRequest {
+  readonly contextMode?: ContextMode;
   readonly changeId?: string;
   readonly priorState?: HandoffState;
   readonly task: string;
@@ -60,6 +62,13 @@ export interface WorkPacket {
   readonly omissions: readonly string[];
   readonly verificationRequired: boolean;
   readonly outputContract: string;
+  /** Deterministic graph/parser synthesis for the Small Model Quality profile. */
+  readonly synthesis?: {
+    readonly kind: "dependency-path" | "fault-site" | "module-map" | "file-set";
+    readonly conclusion: string;
+    readonly evidence: readonly string[];
+    readonly centralFiles: readonly string[];
+  };
   readonly budget: { readonly maxTokens: number; readonly estimatedTokens: number };
 }
 export interface PolicyDecision {

@@ -33,6 +33,7 @@ export async function buildWorkPacket(
     staleness: await detectStaleness(context),
     options: {
       ...(scopePaths === undefined ? {} : { scopePaths }),
+      ...(request.contextMode === undefined ? {} : { contextMode: request.contextMode }),
       budget: { maxItems: 40, maxTokensPerItem: 4000, maxTokensTotal: 32000 },
     },
   });
@@ -231,6 +232,22 @@ export function compileWorkPacket(
     unknowns: plan.unknowns.filter((text) => denyFilter("plan.txt", text).accepted),
     verificationStrategy: plan.verificationStrategy,
   };
+  const safeSynthesis =
+    pkg.synthesis !== undefined &&
+    denyFilter(
+      "context-synthesis.txt",
+      `${pkg.synthesis.conclusion}\n${pkg.synthesis.evidence.join("\n")}`,
+    ).accepted
+      ? {
+          kind: pkg.synthesis.kind,
+          conclusion: pkg.synthesis.conclusion.slice(0, 2000),
+          evidence: pkg.synthesis.evidence
+            .filter((item) => denyFilter("context-synthesis.txt", item).accepted)
+            .slice(0, 6)
+            .map((item) => item.slice(0, 1000)),
+          centralFiles: safePaths(pkg.synthesis.centralFiles).slice(0, 5),
+        }
+      : undefined;
   const make = (): WorkPacket => {
     const data = {
       schemaVersion: 1 as const,
@@ -245,6 +262,7 @@ export function compileWorkPacket(
       verificationRequired: request.verificationRequired ?? true,
       outputContract:
         "Report changed files, evidence, checks run, failures and unresolved work. Do not claim completion without verification.",
+      ...(safeSynthesis === undefined ? {} : { synthesis: safeSynthesis }),
     };
     const id = hashContent(JSON.stringify({ repository: resolve(root), ...data, maxTokens })).slice(
       0,

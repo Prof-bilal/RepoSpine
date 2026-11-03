@@ -913,7 +913,15 @@ function resolveMaxTokensTotal(optionValue: number | undefined): number | undefi
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
 
-const CONTEXT_MODES: readonly ContextMode[] = ["auto", "auto-escalate", "digest", "full", "off"];
+const CONTEXT_MODES: readonly ContextMode[] = [
+  "auto",
+  "auto-escalate",
+  "digest",
+  "full",
+  "off",
+  "token-saver",
+  "small-model-quality",
+];
 
 /** Validate a `--context-mode` value against the context assembly modes (ADR-016). */
 function parseContextMode(value: string): ContextMode {
@@ -925,7 +933,7 @@ function parseContextMode(value: string): ContextMode {
 }
 
 function parseContextModeHelp(): string {
-  return "context assembly mode: auto (default), auto-escalate, digest, full, off";
+  return "context mode: auto (default), token-saver, small-model-quality, auto-escalate, digest, full, off";
 }
 
 // ── Plan rendering ─────────────────────────────────────────────────────────

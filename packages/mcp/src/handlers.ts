@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import type {
+  ContextMode,
   ContextPackage,
   ContextSDK,
   Result,
@@ -98,6 +99,27 @@ export const HANDLERS: Readonly<
       ...(optionalInt(args, "maxTokens", 512, 12000) === undefined
         ? {}
         : { maxTokens: optionalInt(args, "maxTokens", 512, 12000) ?? 12000 }),
+      ...(optionalEnum(args, "contextMode", [
+        "auto",
+        "auto-escalate",
+        "digest",
+        "full",
+        "off",
+        "token-saver",
+        "small-model-quality",
+      ]) === undefined
+        ? {}
+        : {
+            contextMode: optionalEnum(args, "contextMode", [
+              "auto",
+              "auto-escalate",
+              "digest",
+              "full",
+              "off",
+              "token-saver",
+              "small-model-quality",
+            ]) as ContextMode,
+          }),
     }),
   }),
   find_relevant_context: findRelevantContext,
@@ -155,15 +177,26 @@ async function findRelevantContext(h: HandlerContext, args: ToolArgs): Promise<u
   const maxTokens = optionalInt(args, "maxTokens", 100, 50000) ?? 12000;
   const brief = optionalBoolean(args, "brief") ?? false;
   const skills = optionalStringArray(args, "skills", 1, 5);
-  const contextMode: "auto" | "auto-escalate" | "digest" | "full" | "off" | undefined =
-    (optionalEnum(args, "contextMode", ["auto", "auto-escalate", "digest", "full", "off"]) ??
-      optionalEnumFromEnv("ATLAS_CONTEXT_MODE", [
-        "auto",
-        "auto-escalate",
-        "digest",
-        "full",
-        "off",
-      ])) as "auto" | "auto-escalate" | "digest" | "full" | "off" | undefined;
+  const requestedContextMode = optionalEnum(args, "contextMode", [
+    "auto",
+    "auto-escalate",
+    "digest",
+    "full",
+    "off",
+    "token-saver",
+    "small-model-quality",
+  ]) as ContextMode | undefined;
+  const contextMode =
+    requestedContextMode ??
+    (optionalEnumFromEnv("ATLAS_CONTEXT_MODE", [
+      "auto",
+      "auto-escalate",
+      "digest",
+      "full",
+      "off",
+      "token-saver",
+      "small-model-quality",
+    ]) as ContextMode | undefined);
   const sdk = h.ctx.requireSDK();
 
   // Resolve requested skills BEFORE assembling context so an unknown id fails
@@ -188,7 +221,9 @@ async function findRelevantContext(h: HandlerContext, args: ToolArgs): Promise<u
   const { detectStaleness } = await import("@prof-bilal/atlas-sdk");
   const staleness = await detectStaleness(sdk);
 
-  const assemble = (mode: "auto" | "digest" | "full" | "off"): ContextPackage => {
+  const assemble = (
+    mode: "auto" | "digest" | "full" | "off" | "token-saver" | "small-model-quality",
+  ): ContextPackage => {
     const pkg = assembleContextPackage({
       context: sdk,
       repositoryPath: sdk.config.repositoryPath,
@@ -220,7 +255,7 @@ async function findRelevantContext(h: HandlerContext, args: ToolArgs): Promise<u
   // Auto-escalate: start with digest, fall back to full if sufficiency is low.
   // The model gets the best package it can in a single tool call — it does not
   // need to know about the escalation; it just receives more context when needed.
-  const startMode: "auto" | "digest" | "full" | "off" =
+  const startMode: "auto" | "digest" | "full" | "off" | "token-saver" | "small-model-quality" =
     contextMode === "auto-escalate" ? "digest" : contextMode === undefined ? "auto" : contextMode;
 
   const assembleStarted = performance.now();

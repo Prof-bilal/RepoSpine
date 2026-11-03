@@ -240,6 +240,17 @@ export const TOOLS: readonly ToolDefinition[] = [
       task: z.string().trim().min(1).max(10000),
       scopePaths: z.array(z.string().min(1).max(1000)).max(64).optional(),
       maxTokens: z.number().int().min(512).max(12000).optional(),
+      contextMode: z
+        .enum([
+          "auto",
+          "auto-escalate",
+          "digest",
+          "full",
+          "off",
+          "token-saver",
+          "small-model-quality",
+        ])
+        .optional(),
     },
     outputSchema: {
       nextSteps: z.array(z.string()),
@@ -254,6 +265,14 @@ export const TOOLS: readonly ToolDefinition[] = [
         omissions: z.array(z.string()),
         verificationRequired: z.boolean(),
         outputContract: z.string(),
+        synthesis: z
+          .object({
+            kind: z.enum(["dependency-path", "fault-site", "module-map", "file-set"]),
+            conclusion: z.string(),
+            evidence: z.array(z.string()),
+            centralFiles: z.array(z.string()),
+          })
+          .optional(),
         budget: z.object({ maxTokens: z.number(), estimatedTokens: z.number() }),
       }),
       freshness: freshnessField,
@@ -276,11 +295,20 @@ export const TOOLS: readonly ToolDefinition[] = [
       maxItems: intRange(1, 50).optional().describe("Maximum context items (default 20)."),
       maxTokens: intRange(100, 50000).optional().describe("Maximum total tokens (default 12000)."),
       contextMode: z
-        .enum(["auto", "auto-escalate", "digest", "full", "off"])
+        .enum([
+          "auto",
+          "auto-escalate",
+          "digest",
+          "full",
+          "off",
+          "token-saver",
+          "small-model-quality",
+        ])
         .optional()
         .describe(
-          "Context packing mode. 'digest' returns fewer, pre-digested items under a tight budget " +
-            "(recommended for smaller/weaker models); 'full' uses the standard budget; " +
+          "Context packing mode. 'token-saver' returns fewer, pre-digested items under a tight budget; " +
+            "'small-model-quality' includes deterministic synthesis and broader task evidence; " +
+            "'digest' and 'full' preserve their legacy behavior; " +
             "'auto' picks by repository size (default); " +
             "'auto-escalate' starts in digest and falls back to full if sufficiency is low.",
         ),

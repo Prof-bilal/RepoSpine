@@ -92,9 +92,13 @@ function isIdentifierLike(word: string): boolean {
  * signals insufficient context (so weak models get the compact package first
  * but can escalate when the task demands more).
  */
-function selectContextMode(mode: ContextMode, context: ContextSDK): "digest" | "full" | "off" {
+function selectContextMode(
+  mode: ContextMode,
+  context: ContextSDK,
+): "digest" | "full" | "quality" | "off" {
   if (mode === "off") return "off";
-  if (mode === "digest") return "digest";
+  if (mode === "digest" || mode === "token-saver") return "digest";
+  if (mode === "small-model-quality") return "quality";
   if (mode === "full") return "full";
   // "auto" or "auto-escalate": select based on repo size.
   if (!context.isAvailable) return "digest";
@@ -233,7 +237,10 @@ export function assembleContextPackage(input: AssembleInput): ContextPackage {
   // Apply mode-specific search limit overrides
   const effectiveOptions: AssembleOptions = {
     ...options,
-    searchLimit: effectiveMode === "digest" ? 5 : (options.searchLimit ?? 30),
+    searchLimit:
+      effectiveMode === "digest"
+        ? 5
+        : (options.searchLimit ?? (effectiveMode === "quality" ? 50 : 30)),
     includeOverview: effectiveMode === "digest" ? false : (options.includeOverview ?? true),
   };
 
@@ -413,7 +420,7 @@ export function assembleContextPackage(input: AssembleInput): ContextPackage {
   // mode omits synthesis — the model reasons over ranked items. Kept
   // synchronous: resolve the sync Result and keep only success values.
   let synthesis: ContextSynthesis | undefined;
-  if (effectiveMode === "digest") {
+  if (effectiveMode === "digest" || effectiveMode === "quality") {
     const category = createClassifier()(task).category;
     const result = synthesize({ context, task, category });
     synthesis = result.ok ? result.value : undefined;

@@ -123,7 +123,7 @@ dependency evidence from the index deterministically — no AI.
 | `task` | string | ✅ | The task or question to ground. |
 | `maxItems` | integer 1–50 | – | Max items in the package (default 20). |
 | `maxTokens` | integer | – | Token budget for the package (default 12000). |
-| `contextMode` | enum | – | `auto`, `digest`, `full`, `off`, or `auto-escalate` (default `auto`). |
+| `contextMode` | enum | – | `auto`, `auto-escalate`, `digest`, `full`, `off`, `token-saver`, or `small-model-quality` (default `auto`). The named profiles affect context assembly only; MCP remains read-only and does not make planning/review provider calls. |
 | `brief` | boolean | – | One-line pointer content per item instead of full text (default `false`). |
 | `skills` | string[] (max 5) | – | Agent Skill ids to inject as instruction blocks alongside the context. Project skills (`.codeatlas/skills/`) resolve first, then first-party built-ins; unknown ids fail the call. Discover ids with `list_skills`. |
 

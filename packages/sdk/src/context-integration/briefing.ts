@@ -41,6 +41,8 @@ export interface BriefingRequest {
   readonly content: string;
   /** Model id override for the provider. */
   readonly model?: string;
+  /** Maximum completion tokens, when the caller needs a bounded response. */
+  readonly maxTokens?: number;
   /** Custom prompt template with `{target}` / `{content}` placeholders. */
   readonly prompt?: string;
 }
@@ -82,7 +84,9 @@ export class BriefingService implements BriefingPort {
 
   public async generate(request: BriefingRequest): Promise<Result<BriefingResponse>> {
     const content = truncateContent(request.content);
-    const key = `briefing:${this.hash.hashContent(`${request.target}|${content}`)}` as CacheKey;
+    const key = `briefing:${this.hash.hashContent(
+      `${request.target}|${request.prompt ?? ""}|${request.maxTokens ?? ""}|${content}`,
+    )}` as CacheKey;
     const cached = await this.cache.get<BriefingResponse>(key);
     if (cached.ok && cached.value !== undefined) {
       return ok({
@@ -99,6 +103,7 @@ export class BriefingService implements BriefingPort {
       prompt,
       system: SYSTEM_JSON_INSTRUCTION,
       json: true,
+      ...(request.maxTokens !== undefined ? { maxTokens: request.maxTokens } : {}),
       ...(request.model !== undefined ? { model: request.model } : {}),
     };
     const response = await this.provider.complete(providerRequest);

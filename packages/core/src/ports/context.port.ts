@@ -17,7 +17,14 @@ export type ContextTaskCategory = "debug" | "security" | "architecture" | "under
  * Controls how much context is assembled for a task based on repository size
  * and token budget constraints.
  */
-export type ContextMode = "auto" | "auto-escalate" | "digest" | "full" | "off";
+export type ContextMode =
+  | "auto"
+  | "auto-escalate"
+  | "digest"
+  | "full"
+  | "off"
+  | "token-saver"
+  | "small-model-quality";
 
 /** Ranks and assembles the context to feed to a language model. */
 export interface ContextBuilderPort {

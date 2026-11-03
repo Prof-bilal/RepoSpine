@@ -1,5 +1,9 @@
 # Architecture Decision Records
 
+- [ADR-031: Context quality profiles](ADR-031-context-quality-profiles.md) —
+  add explicit token-saving and small-model-quality context profiles while
+  retaining the existing modes.
+
 - [ADR-029: Goal satisfaction layer over the proof kernel](ADR-029-goal-satisfaction-layer.md) —
   implemented additive goal-contract, intent-debt, evidence-adequacy and
   four-state status layer; no new package, store, graph or MCP tool. Delivery is
@@ -62,6 +66,7 @@ ADR-002.md       ...
 | [ADR-024](./ADR-024-multilang-tree-sitter-and-module-resolvers.md) | Multi-language parsing via tree-sitter WASM behind `LanguageParser` (Python/Go/Java/C#/Rust); additive symbol kinds; cross-file resolution as an injected `ModuleResolver` contract in `core` | Accepted | 2026-10-05 |
 | [ADR-025](./ADR-025-task-ledger-handoff.md) | Mid-task provider handoff via a durable task ledger (`.codeatlas/tasks/`); sessions stay provider-immutable; CLI + MCP surfaces | Accepted | 2026-10-08 |
 | [ADR-026](./ADR-026-token-efficient-model-strategy.md) | Planned provider-neutral context compiler and verification controller: task-aware retrieval, bounded work packets, explainable model lanes, validation-led escalation, and evaluation gates | Proposed | 2026-10-08 |
+| [ADR-031](./ADR-031-context-quality-profiles.md) | Additive token-saver and small-model-quality context profiles with bounded provider planning and advisory post-verification review | Accepted | 2026-11-03 |
 
 ### Superseded / removed
 

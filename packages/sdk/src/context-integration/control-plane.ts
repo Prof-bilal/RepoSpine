@@ -15,6 +15,7 @@ import type {
 } from "@prof-bilal/atlas-core";
 import type { ContextSDK } from "../context/sdk";
 import { appendControlEvent, emptyControl } from "./control-state";
+import type { CriticReview } from "./critic";
 import { denyFilter } from "./deny";
 import type { ContextIntegration } from "./index";
 import {
@@ -47,6 +48,8 @@ export interface ControlRunInput extends ContextRequest {
   readonly verifyConfig?: VerifyConfig;
 }
 export interface ControlRunResult {
+  readonly qualityReview?: CriticReview;
+  readonly qualityReviewStatus?: "completed" | "skipped";
   readonly changeId?: string;
   readonly proofReceipt?: ChangeReceipt;
   readonly taskId: string;
@@ -506,6 +509,24 @@ export function createControlPlane(options: ControlPlaneOptions): ControlPlane {
           state: "verifying",
           detail: "Verification passed.",
         });
+        const reviewQuality = async (): Promise<Partial<ControlRunResult>> => {
+          if (input.contextMode !== "small-model-quality") return {};
+          const answer = observation.output;
+          if (
+            answer.trim() === "" ||
+            answer === "[Sensitive output omitted]" ||
+            integration.review === undefined
+          )
+            return { qualityReviewStatus: "skipped" };
+          try {
+            const reviewed = await integration.review(answer, request, verification.claims);
+            return reviewed.ok
+              ? { qualityReview: reviewed.value, qualityReviewStatus: "completed" }
+              : { qualityReviewStatus: "skipped" };
+          } catch {
+            return { qualityReviewStatus: "skipped" };
+          }
+        };
         if (options.proof && changeId) {
           const receipt = await options.proof.prove(changeId);
           if (receipt.completion !== "proven") {
@@ -521,14 +542,19 @@ export function createControlPlane(options: ControlPlaneOptions): ControlPlane {
             state: "complete",
             detail: `Proof receipt ${receipt.id}; change ${changeId}.`,
           });
-          return result({ observation, verification, proofReceipt: receipt });
+          return result({
+            observation,
+            verification,
+            proofReceipt: receipt,
+            ...(await reviewQuality()),
+          });
         }
         await emit({
           kind: "completed",
           state: "complete",
           detail: "Session and verification completed successfully.",
         });
-        return result({ observation, verification });
+        return result({ observation, verification, ...(await reviewQuality()) });
       } finally {
         activeRepositories.delete(resolve(root));
       }
