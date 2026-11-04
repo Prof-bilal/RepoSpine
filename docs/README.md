@@ -97,6 +97,7 @@ together) and [REPOSITORY_MAP.md](./REPOSITORY_MAP.md) (where everything lives).
 
 - [decisions/README.md](./decisions/README.md) — ADR index
 - [archive/](./archive) — superseded plans, audits and research (MCP v2, skills/tools research, upgrade research)
+- [adjacent-project-landscape-2026-11.md](./archive/research/adjacent-project-landscape-2026-11.md) — current adjacent-project landscape and comparison (research)
 
 ## Navigating for a task
 
